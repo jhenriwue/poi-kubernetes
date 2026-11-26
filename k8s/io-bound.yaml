@@ -1,12 +1,7 @@
-# io-bound: StatefulSet com 2 réplicas, cada uma com o próprio PVC em /var/tmp/poi-io.
-# Por que não um Deployment com PVC compartilhado: a app nomeia os arquivos "{pid}-{seq}.bin", e cada pod
-# tem o próprio namespace de PID. Dois pods no mesmo diretório gerariam os mesmos nomes (ok:false / 500).
-# O volume precisa ser disco real (ext4 da VM), não overlay nem tmpfs, para o fsync valer.
-# Exposição: NodePort 30003 → porta 8003 da VM.
 apiVersion: v1
 kind: Service
 metadata:
-  name: poi-io-headless     # serviceName do StatefulSet (identidade de rede estável: poi-io-0, poi-io-1)
+  name: poi-io-headless
   namespace: poi
   labels:
     app.kubernetes.io/name: poi-io
@@ -49,7 +44,7 @@ metadata:
 spec:
   serviceName: poi-io-headless
   replicas: 2
-  podManagementPolicy: Parallel   # os pods não dependem um do outro: sobem juntos
+  podManagementPolicy: Parallel
   revisionHistoryLimit: 3
   selector:
     matchLabels:
@@ -57,8 +52,8 @@ spec:
   updateStrategy:
     type: RollingUpdate
   persistentVolumeClaimRetentionPolicy:
-    whenDeleted: Retain           # apagar o StatefulSet não apaga os PVCs (apague-os à mão)
-    whenScaled: Delete            # reduzir réplicas apaga o PVC da réplica removida
+    whenDeleted: Retain
+    whenScaled: Delete
   template:
     metadata:
       labels:
@@ -70,7 +65,7 @@ spec:
         runAsNonRoot: true
         runAsUser: 10001
         runAsGroup: 10001
-        fsGroup: 10001            # o volume fica gravável pelo usuário poi
+        fsGroup: 10001
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -82,15 +77,15 @@ spec:
               containerPort: 8003
           envFrom:
             - configMapRef:
-                name: poi-io      # MAX_INFLIGHT=8, DATA_DIR=/var/tmp/poi-io
+                name: poi-io
           resources:
             requests:
               cpu: 200m
               memory: 128Mi
             limits:
-              cpu: "1"            # 1 worker
-              memory: 256Mi       # processo ≈ 70 MiB; o page cache das escritas é liberado (fsync + DONTNEED)
-          readinessProbe:         # /health disputa as 8 vagas do MAX_INFLIGHT com o /work
+              cpu: "1"
+              memory: 256Mi
+          readinessProbe:
             httpGet:
               path: /health
               port: http
@@ -121,13 +116,12 @@ spec:
             sizeLimit: 64Mi
   volumeClaimTemplates:
     - metadata:
-        name: data                # PVCs data-poi-io-0 e data-poi-io-1
+        name: data
         labels:
           app.kubernetes.io/name: poi-io
           app.kubernetes.io/part-of: poi
       spec:
         accessModes: ["ReadWriteOnce"]
-        # sem storageClassName = StorageClass padrão do Minikube ("standard", hostpath).
         resources:
           requests:
             storage: 1Gi

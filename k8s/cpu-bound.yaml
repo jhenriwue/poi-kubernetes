@@ -1,5 +1,3 @@
-# cpu-bound: stateless → Deployment com 2 réplicas (1 worker cada, pela cota de 1 CPU).
-# Exposição: NodePort 30001, publicado na porta 8001 da VM pelo `minikube start --ports 8001:30001`.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -17,7 +15,7 @@ spec:
   strategy:
     type: RollingUpdate
     rollingUpdate:
-      maxSurge: 1          # sobe o novo pod antes de tirar o antigo (cabe: 500m / 128Mi)
+      maxSurge: 1
       maxUnavailable: 0
   template:
     metadata:
@@ -25,10 +23,10 @@ spec:
         app.kubernetes.io/name: poi-cpu
         app.kubernetes.io/part-of: poi
     spec:
-      enableServiceLinks: false   # sem variáveis *_SERVICE_* injetadas no ambiente da app
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
-        runAsUser: 10001          # usuário poi da imagem
+        runAsUser: 10001
         runAsGroup: 10001
         seccompProfile:
           type: RuntimeDefault
@@ -47,9 +45,9 @@ spec:
               cpu: 500m
               memory: 128Mi
             limits:
-              cpu: "1"            # entrypoint: ceil(100000/100000) = 1 worker
-              memory: 256Mi       # master + 1 worker do uvicorn ≈ 70 MiB
-          readinessProbe:         # tira o pod do Service após ~30 s sem /health
+              cpu: "1"
+              memory: 256Mi
+          readinessProbe:
             httpGet:
               path: /health
               port: http
@@ -57,7 +55,7 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 5
             failureThreshold: 3
-          livenessProbe:          # TCP: não reinicia o pod só porque o /health está na fila
+          livenessProbe:
             tcpSocket:
               port: http
             initialDelaySeconds: 10

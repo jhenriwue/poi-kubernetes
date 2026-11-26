@@ -1,7 +1,3 @@
-# Variáveis lidas pelo entrypoint (WORKERS) e pelas apps (MAX_INFLIGHT, DATA_DIR).
-# WORKERS vazio = o entrypoint usa min(nproc, ceil(limits.cpu)), ou seja, 1 worker com limits.cpu: "1".
-# Mudanças aqui só valem depois de reiniciar os pods:
-#   kubectl -n poi rollout restart deployment/poi-cpu deployment/poi-mem statefulset/poi-io
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -13,9 +9,6 @@ metadata:
 data:
   WORKERS: ""
 ---
-# memory-bound: WORKERS fixo, porque o limite de memória do pod é calculado a partir dele:
-#   pico ≈ WORKERS × MAX_INFLIGHT × size_mb = 1 × 8 × 128 MiB = 1024 MiB (+ ~90 MiB de processo) → limite 1280Mi.
-# Se aumentar WORKERS ou MAX_INFLIGHT, aumente limits.memory em memory-bound.yaml na mesma proporção.
 apiVersion: v1
 kind: ConfigMap
 metadata:

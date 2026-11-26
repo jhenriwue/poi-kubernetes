@@ -1,9 +1,3 @@
-# memory-bound: stateless → Deployment com 2 réplicas de 1 worker.
-# Conta de memória (sem swap: passar do limite = OOMKill do pod):
-#   buffers: WORKERS (1) × MAX_INFLIGHT (8) × size_mb (128 MiB) = 1024 MiB
-#   processo: master + worker do uvicorn com numpy ≈ 90 MiB
-#   total ≈ 1115 MiB → limits.memory = requests.memory = 1280Mi (~13% de folga)
-# Exposição: NodePort 30002 → porta 8002 da VM.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -21,8 +15,8 @@ spec:
   strategy:
     type: RollingUpdate
     rollingUpdate:
-      maxSurge: 0          # sem pod extra durante a atualização: não precisa de mais 1280Mi livres
-      maxUnavailable: 1    # troca um pod por vez; o outro continua atendendo
+      maxSurge: 0
+      maxUnavailable: 1
   template:
     metadata:
       labels:
@@ -45,15 +39,15 @@ spec:
               containerPort: 8002
           envFrom:
             - configMapRef:
-                name: poi-mem       # WORKERS=1, MAX_INFLIGHT=8
+                name: poi-mem
           resources:
             requests:
-              cpu: 100m             # custo de CPU baixo: o tempo da requisição é retenção de memória
-              memory: 1280Mi        # = limite: o scheduler reserva a memória inteira (sem overcommit)
+              cpu: 100m
+              memory: 1280Mi
             limits:
               cpu: "1"
               memory: 1280Mi
-          readinessProbe:           # /health disputa as 8 vagas do MAX_INFLIGHT com o /work
+          readinessProbe:
             httpGet:
               path: /health
               port: http
