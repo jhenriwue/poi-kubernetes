@@ -1,0 +1,133 @@
+# io-bound: StatefulSet com 2 réplicas, cada uma com o próprio PVC em /var/tmp/poi-io.
+# Por que não um Deployment com PVC compartilhado: a app nomeia os arquivos "{pid}-{seq}.bin", e cada pod
+# tem o próprio namespace de PID. Dois pods no mesmo diretório gerariam os mesmos nomes (ok:false / 500).
+# O volume precisa ser disco real (ext4 da VM), não overlay nem tmpfs, para o fsync valer.
+# Exposição: NodePort 30003 → porta 8003 da VM.
+apiVersion: v1
+kind: Service
+metadata:
+  name: poi-io-headless     # serviceName do StatefulSet (identidade de rede estável: poi-io-0, poi-io-1)
+  namespace: poi
+  labels:
+    app.kubernetes.io/name: poi-io
+    app.kubernetes.io/part-of: poi
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: poi-io
+  ports:
+    - name: http
+      port: 8003
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: poi-io
+  namespace: poi
+  labels:
+    app.kubernetes.io/name: poi-io
+    app.kubernetes.io/part-of: poi
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: poi-io
+  ports:
+    - name: http
+      port: 8003
+      targetPort: http
+      nodePort: 30003
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: poi-io
+  namespace: poi
+  labels:
+    app.kubernetes.io/name: poi-io
+    app.kubernetes.io/part-of: poi
+spec:
+  serviceName: poi-io-headless
+  replicas: 2
+  podManagementPolicy: Parallel   # os pods não dependem um do outro: sobem juntos
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: poi-io
+  updateStrategy:
+    type: RollingUpdate
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain           # apagar o StatefulSet não apaga os PVCs (apague-os à mão)
+    whenScaled: Delete            # reduzir réplicas apaga o PVC da réplica removida
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: poi-io
+        app.kubernetes.io/part-of: poi
+    spec:
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001            # o volume fica gravável pelo usuário poi
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: lucassousapereira/poi-io:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8003
+          envFrom:
+            - configMapRef:
+                name: poi-io      # MAX_INFLIGHT=8, DATA_DIR=/var/tmp/poi-io
+          resources:
+            requests:
+              cpu: 200m
+              memory: 128Mi
+            limits:
+              cpu: "1"            # 1 worker
+              memory: 256Mi       # processo ≈ 70 MiB; o page cache das escritas é liberado (fsync + DONTNEED)
+          readinessProbe:         # /health disputa as 8 vagas do MAX_INFLIGHT com o /work
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 6
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: data
+              mountPath: /var/tmp/poi-io
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+  volumeClaimTemplates:
+    - metadata:
+        name: data                # PVCs data-poi-io-0 e data-poi-io-1
+        labels:
+          app.kubernetes.io/name: poi-io
+          app.kubernetes.io/part-of: poi
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        # sem storageClassName = StorageClass padrão do Minikube ("standard", hostpath).
+        resources:
+          requests:
+            storage: 1Gi

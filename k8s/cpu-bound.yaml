@@ -1,0 +1,96 @@
+# cpu-bound: stateless → Deployment com 2 réplicas (1 worker cada, pela cota de 1 CPU).
+# Exposição: NodePort 30001, publicado na porta 8001 da VM pelo `minikube start --ports 8001:30001`.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: poi-cpu
+  namespace: poi
+  labels:
+    app.kubernetes.io/name: poi-cpu
+    app.kubernetes.io/part-of: poi
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: poi-cpu
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1          # sobe o novo pod antes de tirar o antigo (cabe: 500m / 128Mi)
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: poi-cpu
+        app.kubernetes.io/part-of: poi
+    spec:
+      enableServiceLinks: false   # sem variáveis *_SERVICE_* injetadas no ambiente da app
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001          # usuário poi da imagem
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: lucassousapereira/poi-cpu:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8001
+          envFrom:
+            - configMapRef:
+                name: poi-cpu
+          resources:
+            requests:
+              cpu: 500m
+              memory: 128Mi
+            limits:
+              cpu: "1"            # entrypoint: ceil(100000/100000) = 1 worker
+              memory: 256Mi       # master + 1 worker do uvicorn ≈ 70 MiB
+          readinessProbe:         # tira o pod do Service após ~30 s sem /health
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:          # TCP: não reinicia o pod só porque o /health está na fila
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 6
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: poi-cpu
+  namespace: poi
+  labels:
+    app.kubernetes.io/name: poi-cpu
+    app.kubernetes.io/part-of: poi
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: poi-cpu
+  ports:
+    - name: http
+      port: 8001
+      targetPort: http
+      nodePort: 30001

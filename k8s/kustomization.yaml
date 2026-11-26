@@ -1,0 +1,10 @@
+# kubectl apply -k k8s/
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: poi
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - cpu-bound.yaml
+  - memory-bound.yaml
+  - io-bound.yaml
