@@ -23,8 +23,10 @@ Alternativas descartadas para a io-bound:
 
 Detalhes do StatefulSet:
 - `podManagementPolicy: Parallel`: as réplicas não dependem uma da outra.
-- Um Service headless (`poi-io-headless`) é exigido pelo StatefulSet. O acesso de fora usa o Service NodePort `poi-io`.
-- `persistentVolumeClaimRetentionPolicy`: `whenDeleted: Retain` e `whenScaled: Delete`.
+- Um Service headless (`poi-io-headless`) é exigido pelo StatefulSet: é o `serviceName` que dá aos pods identidade de rede estável (`poi-io-0.poi-io-headless`, `poi-io-1.poi-io-headless`). O acesso de fora usa o Service NodePort `poi-io`.
+- `persistentVolumeClaimRetentionPolicy`:
+  - `whenDeleted: Retain`: apagar o StatefulSet não apaga os PVCs `data-poi-io-*`, que precisam ser removidos à mão (`kubectl -n poi delete pvc -l app.kubernetes.io/name=poi-io`);
+  - `whenScaled: Delete`: reduzir as réplicas apaga o PVC da réplica removida.
 
 **StorageClass:** `standard`, a padrão do Minikube (`k8s.io/minikube-hostpath`). Esperávamos que ela gravasse em tmpfs; não grava. Ela grava em ext4 por um bind mount a partir do `/var` do nó, como mostra a investigação em [03-deploy.md](03-deploy.md#33-volume-da-io-bound-investigação-do-tmpfs).
 
@@ -53,6 +55,8 @@ O nó do Minikube tem 4 CPUs e 6 GiB. A VM tem 8 GB, sem swap; os ~1,8 GiB resta
 | mem | 2 | 1 (`WORKERS=1`) | 100m | 1 | **1280Mi** | **1280Mi** | 44 / **1085 MiB** |
 | io | 2 | 1 (cota de 1 CPU) | 200m | 1 | 128Mi | 256Mi | 36 / 50 MiB |
 
+- **memory-bound com `requests.cpu: 100m`:** o custo de CPU dela é baixo, porque o tempo da requisição vem da retenção da memória (`hold_ms`), não de computação (`cpu_ms` ≈ 45-110 ms por `/work`).
+- **io-bound com `limits.memory: 256Mi`:** o page cache das escritas é contado no cgroup do pod, mas a app faz `fsync` e `posix_fadvise(DONTNEED)` em cada arquivo, o que libera as páginas logo depois. O pico medido foi de 50 MiB.
 - **`limits.cpu: "1"`:** o entrypoint calcula `min(nproc, ceil(cota/período)) = min(4, 1) = 1` worker (log `cota de CPU do cgroup; nproc=4, cota=1`). Um worker usa no máximo 1 núcleo por causa do GIL, então o limite não desperdiça CPU.
 - **CPU:**
   - os requests somam 1,6 CPU nas apps e **2450m (61%)** com o control plane, abaixo de 4;
@@ -76,6 +80,7 @@ O pico foi medido com 12 requisições simultâneas `size_mb=128&hold_ms=4000` n
 
 - `requests.memory = limits.memory` faz o scheduler reservar a memória inteira.
 - O `WORKERS` fica fixo no ConfigMap porque o limite é calculado a partir dele. Se o `limits.cpu` mudasse, o número de workers não mudaria sem querer.
+- Se `WORKERS` ou `MAX_INFLIGHT` aumentarem, o `limits.memory` (e o `requests.memory`) do `memory-bound.yaml` tem de aumentar na mesma proporção. Exemplo: com 2 workers, o pico passa a ~2 × 1024 MiB + processo, e o limite vira ~2560Mi.
 - Uma requisição com `size_mb` muito maior que 128 sob saturação passa do limite e mata o pod com OOMKilled. O Deployment o recria, e a outra réplica segue atendendo.
 
 ## Probes

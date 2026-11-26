@@ -66,6 +66,13 @@ poi-entrypoint: memory-bound na porta 8002: 1 workers (WORKERS; nproc=4, cota=1)
 
 O `nproc` vê as 4 CPUs do nó. O entrypoint lê a cota do `cpu.max` do cgroup v2 do container (`limits.cpu: "1"` → `100000 100000` → 1 worker). Na memory-bound, `WORKERS=1` vem do ConfigMap, porque o limite de memória depende dele.
 
+As variáveis do ConfigMap entram nos pods por `envFrom`, então só valem para pods criados depois da mudança. Depois de alterar o `configmap.yaml` e aplicar, reinicie os workloads:
+
+```bash
+kubectl apply -k k8s/
+kubectl -n poi rollout restart deployment/poi-cpu deployment/poi-mem statefulset/poi-io
+```
+
 Com 1 worker, o uvicorn roda num processo só, que é o **PID 1** do container: todo `/health` e `/work` responde `"pid":1`.
 
 ## 3.3 Volume da io-bound: investigação do tmpfs
@@ -98,7 +105,7 @@ data-poi-io-0   /tmp/hostpath-provisioner/poi/data-poi-io-0
 
 **Conclusão: a hipótese estava errada.** O `/tmp` do nó é tmpfs, mas o Minikube monta `/tmp/hostpath-provisioner` (e também `/data` e `/tmp/hostpath_pv`) por bind a partir do `/var` do nó. Esse `/var` é o volume Docker `minikube`, no ext4 do disco da VM (`/dev/vda1`).
 
-Por isso ficamos com a StorageClass `standard`: o PV estático não seria necessário. Os PVCs também sobreviveram ao reboot da VM ([02-cluster.md](02-cluster.md#teste-de-reboot-2026-11-26)). Saída completa: [evidencias/03-deploy-workers-findmnt.txt](evidencias/03-deploy-workers-findmnt.txt).
+Por isso ficamos com a StorageClass `standard`: o PV estático não seria necessário. O `volumeClaimTemplates` do [`io-bound.yaml`](../k8s/io-bound.yaml) não declara `storageClassName`, e o PVC usa a StorageClass padrão do cluster, a `standard`. Os PVCs também sobreviveram ao reboot da VM ([02-cluster.md](02-cluster.md#teste-de-reboot-2026-11-26)). Saída completa: [evidencias/03-deploy-workers-findmnt.txt](evidencias/03-deploy-workers-findmnt.txt).
 
 **`/work` da io-bound dentro de cada pod** (sem passar pelo Service):
 
