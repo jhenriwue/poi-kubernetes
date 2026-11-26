@@ -1,0 +1,29 @@
+# Credenciais e segredos: nunca no repositório
+*openrc*.sh
+*-openrc.sh
+clouds.yaml
+secure.yaml
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+grupo14-key*
+.env
+.env.*
+!.env.example
+kubeconfig
+*.kubeconfig
+.kube/
+.minikube/
+
+# Arquivos locais e temporários
+*.Zone.Identifier
+*:Zone.Identifier
+__pycache__/
+*.pyc
+.venv/
+*.log
+*.tmp
+.vscode/
+.idea/
+.DS_Store
