@@ -20,6 +20,14 @@ MEMORY=${MEMORY:-6144m}
 PORTS=${PORTS:-8001:30001,8002:30002,8003:30003}
 export MINIKUBE_IN_STYLE=false   # saída sem emojis (logs do systemd)
 
+# Cluster já de pé: não roda `minikube start` de novo. Sobre um cluster rodando, ele reconfigura o nó e
+# recria o sandbox de todos os pods (~2 min fora do ar, visto em 2026-11-26).
+if [ "$(minikube status --format '{{.Host}} {{.Kubelet}} {{.APIServer}}' 2>/dev/null)" = "Running Running Running" ]; then
+    echo "minikube já está rodando; nada a fazer"
+    minikube status
+    exit 0
+fi
+
 minikube start \
     --driver=docker \
     --container-runtime=docker \
