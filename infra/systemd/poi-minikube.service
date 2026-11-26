@@ -1,0 +1,24 @@
+# Religa o cluster Minikube depois de um reboot da VM (o container do nó não volta sozinho).
+# Instalação (na VM, com o repositório em /home/ubuntu/poi-kubernetes):
+#   sudo cp infra/systemd/poi-minikube.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable poi-minikube.service
+# Logs: journalctl -u poi-minikube -b
+[Unit]
+Description=Minikube da Atividade 5 (POI, grupo 14)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=ubuntu
+Environment=HOME=/home/ubuntu
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/ubuntu/poi-kubernetes/infra/minikube-start.sh
+ExecStop=/usr/local/bin/minikube stop
+TimeoutStartSec=600
+TimeoutStopSec=180
+
+[Install]
+WantedBy=multi-user.target
