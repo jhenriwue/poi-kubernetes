@@ -29,9 +29,8 @@ minikube start \
     --ports="$PORTS" \
     --addons=metrics-server
 
-# Diretórios dos PVs estáticos da io-bound (k8s/storage-io.yaml) no /var do nó: o /var do container
-# do Minikube é o volume Docker "minikube", no ext4 da VM. O /tmp do nó é tmpfs (RAM), por isso o
-# provisioner padrão (/tmp/hostpath-provisioner) não serve para a io-bound.
-minikube ssh -- 'sudo mkdir -p /var/lib/poi-io/0 /var/lib/poi-io/1 && sudo chown 10001:10001 /var/lib/poi-io/0 /var/lib/poi-io/1'
-
+# Volumes da io-bound: a StorageClass padrão ("standard", k8s.io/minikube-hostpath) cria os PVs em
+# /tmp/hostpath-provisioner. O /tmp do nó é tmpfs, mas o Minikube monta esse diretório (bind) a partir
+# do /var do nó, que é o volume Docker "minikube" no ext4 da VM. Ou seja, os PVCs ficam em disco real.
+# Conferido com findmnt (docs/03-deploy.md, docs/evidencias/).
 minikube status
