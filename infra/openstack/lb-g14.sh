@@ -7,6 +7,7 @@
 #   ./infra/openstack/lb-g14.sh status     # só leitura
 #   ./infra/openstack/lb-g14.sh create     # listener + pool + membro + health monitor por app
 #   ./infra/openstack/lb-g14.sh delete     # apaga só os recursos g14-* criados por "create"
+#   ./infra/openstack/lb-g14.sh cleanup-a4 # (uma vez) apaga as sobras da Atividade 4 do grupo 14
 #
 # Para cada app:  LB:1400x (TCP) → pool g14-<app>-pool (ROUND_ROBIN, TCP)
 #                  → membro 10.5.11.212:800x (porta publicada pelo minikube --ports → NodePort 3000x)
@@ -76,9 +77,41 @@ delete() {   # ordem: health monitor → pool (leva os membros) → listener
     wait_lb
 }
 
+# Sobras da Atividade 4 do grupo 14 (criadas em 2026-10-29, membros na VM antiga 10.5.10.184, que não
+# existe mais). Executado uma vez em 2026-11-27, antes do "create". Cada UUID é conferido: o nome do
+# recurso tem de conter "grupo14", senão o script aborta sem apagar nada daquele ponto em diante.
+A4_HMS=(d4199d84-5daf-47c9-9ab7-64b134bf6bdb af90d5d8-06eb-45a9-9d20-a2095ed4c549
+        012a6ea9-f534-441c-b859-c6c10a33fd35 ce2ec163-46e0-49d7-ae9b-fa00555d7e7a)
+A4_POOLS=(07ee17d2-1382-44e2-914c-a971b3755008 f2ea6bbe-c3dc-4cff-9da0-2e7c259601fd
+          08ea5359-6a7d-4720-b057-a5d328d58752 bc075db5-3aea-482b-911e-e1439c74b2fd)
+A4_LISTENERS=(4402b1de-d8d0-491d-99eb-1df9f0783cf5 e2bba6c0-2797-400c-838c-5ef81aa0deaf
+              386f6cdf-9dae-4e4c-b0fd-0a64bea91125 db364b85-4776-4c3b-a446-cfc75b34d6e9)
+
+delete_checked() {   # tipo uuid
+    local kind=$1 id=$2 name
+    if ! name=$(openstack loadbalancer "$kind" show "$id" -f value -c name 2>/dev/null); then
+        echo "$kind $id não existe (já apagado?)"; return 0
+    fi
+    case "$name" in
+        *grupo14*) ;;
+        *) echo "ABORTADO: $kind $id chama-se '$name' (sem 'grupo14')" >&2; exit 1 ;;
+    esac
+    wait_lb
+    echo "apagando $kind $name ($id)"
+    openstack loadbalancer "$kind" delete "$id"
+}
+
+cleanup_a4() {   # ordem: health monitors → pools (levam os membros) → listeners
+    for id in "${A4_HMS[@]}"; do delete_checked healthmonitor "$id"; done
+    for id in "${A4_POOLS[@]}"; do delete_checked pool "$id"; done
+    for id in "${A4_LISTENERS[@]}"; do delete_checked listener "$id"; done
+    wait_lb
+}
+
 case "${1:-status}" in
     status) status ;;
     create) create ;;
     delete) delete ;;
-    *) echo "uso: $0 status|create|delete" >&2; exit 2 ;;
+    cleanup-a4) cleanup_a4 ;;
+    *) echo "uso: $0 status|create|delete|cleanup-a4" >&2; exit 2 ;;
 esac
