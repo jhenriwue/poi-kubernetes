@@ -27,3 +27,6 @@ __pycache__/
 .vscode/
 .idea/
 .DS_Store
+
+# Relatório com matrículas (entregue no Drive; não versionar)
+docs/relatorio-atividade5-entrega.docx
