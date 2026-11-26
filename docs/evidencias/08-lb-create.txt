@@ -1,0 +1,104 @@
+# lb-g14.sh create e detalhes dos recursos g14-*
+# Coletado em 2026-11-26. Saída real, editada só para remover barras de progresso e dados de outros grupos.
+
+== g14-cpu: LB:14001 → 10.5.11.212:8001
+b75b00eb-b969-4403-beb3-a82a42c1ae4e
+54cee54f-f030-4bdd-97a7-ba2b345efdf8
+== g14-mem: LB:14002 → 10.5.11.212:8002
+1a5dc1b9-a9e7-4cf8-ac83-a7b20f99ef73
+4069b794-d015-4602-a38e-973fcbe1054f
+== g14-io: LB:14003 → 10.5.11.212:8003
+224eadf4-1b52-4ac3-900b-a5802aad0e03
+cd92dcbd-aee3-4b1c-bd78-fe982743e1cc
+poi-atividades ERROR ACTIVE 10.5.8.242
+== g14-cpu (LB:14001 → 10.5.11.212:8001)
+ONLINE TCP 14001 ACTIVE
+g14-cpu-vm 10.5.11.212 8001 ONLINE
+10 3 5 3 TCP ONLINE
+== g14-mem (LB:14002 → 10.5.11.212:8002)
+ONLINE TCP 14002 ACTIVE
+g14-mem-vm 10.5.11.212 8002 ONLINE
+10 3 5 3 TCP ONLINE
+== g14-io (LB:14003 → 10.5.11.212:8003)
+ONLINE TCP 14003 ACTIVE
+g14-io-vm 10.5.11.212 8003 ONLINE
+10 3 5 3 TCP ONLINE
+
+real	10m22.815s
+user	1m14.293s
+sys	0m17.619s
+
+
+## openstack loadbalancer ... show
+### g14-cpu
+default_pool_id: d7ca83e2-07e9-43d4-95c2-c5ba9bdead2f
+name: g14-cpu
+operating_status: ONLINE
+protocol: TCP
+protocol_port: 14001
+provisioning_status: ACTIVE
+timeout_client_data: 50000
+timeout_member_data: 50000
+lb_algorithm: ROUND_ROBIN
+name: g14-cpu-pool
+operating_status: ONLINE
+protocol: TCP
+- address: 10.5.11.212
+  name: g14-cpu-vm
+  operating_status: ONLINE
+  protocol_port: 8001
+name: g14-cpu-hm
+delay: 10
+max_retries: 3
+timeout: 5
+max_retries_down: 3
+type: TCP
+operating_status: ONLINE
+### g14-mem
+default_pool_id: d3e0f8cc-1b1e-4329-a3b5-8c2d19f3c441
+name: g14-mem
+operating_status: ONLINE
+protocol: TCP
+protocol_port: 14002
+provisioning_status: ACTIVE
+timeout_client_data: 50000
+timeout_member_data: 50000
+lb_algorithm: ROUND_ROBIN
+name: g14-mem-pool
+operating_status: ONLINE
+protocol: TCP
+- address: 10.5.11.212
+  name: g14-mem-vm
+  operating_status: ONLINE
+  protocol_port: 8002
+name: g14-mem-hm
+delay: 10
+max_retries: 3
+timeout: 5
+max_retries_down: 3
+type: TCP
+operating_status: ONLINE
+### g14-io
+default_pool_id: bcf2c14c-9775-4859-8340-5a02ff6fc40b
+name: g14-io
+operating_status: ONLINE
+protocol: TCP
+protocol_port: 14003
+provisioning_status: ACTIVE
+timeout_client_data: 50000
+timeout_member_data: 50000
+lb_algorithm: ROUND_ROBIN
+name: g14-io-pool
+operating_status: ONLINE
+protocol: TCP
+- address: 10.5.11.212
+  name: g14-io-vm
+  operating_status: ONLINE
+  protocol_port: 8003
+name: g14-io-hm
+delay: 10
+max_retries: 3
+timeout: 5
+max_retries_down: 3
+type: TCP
+operating_status: ONLINE

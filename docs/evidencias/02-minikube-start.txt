@@ -1,0 +1,26 @@
+# infra/minikube-start.sh (criação do cluster)
+# Coletado em 2026-11-26. Saída real, editada só para remover barras de progresso e dados de outros grupos.
+
+* minikube v1.39.0 on Ubuntu 24.04 (kvm/amd64)
+  - MINIKUBE_IN_STYLE=false
+* Using the docker driver based on user configuration
+* Using Docker driver with root privileges
+* Starting "minikube" primary control-plane node in "minikube" cluster
+* Pulling base image v0.0.51 ...
+* Downloading Kubernetes v1.37.0 preload ...
+* Verifying Kubernetes components...
+  - Using image registry.k8s.io/metrics-server/metrics-server:v0.9.0
+  - Using image gcr.io/k8s-minikube/storage-provisioner:v5
+* Enabled addons: default-storageclass, storage-provisioner, metrics-server
+* Done! kubectl is now configured to use "minikube" cluster and "default" namespace by default
+minikube
+type: Control Plane
+host: Running
+kubelet: Running
+apiserver: Running
+kubeconfig: Configured
+
+
+real	3m14.027s
+user	0m17.018s
+sys	0m12.970s

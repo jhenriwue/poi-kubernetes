@@ -1,0 +1,42 @@
+# De fora (IP flutuante da VM) e memória: memory-bound saturada (12 req. simultâneas, hold_ms=4000) num pod
+# Coletado em 2026-11-26. Saída real, editada só para remover barras de progresso e dados de outros grupos.
+
+pod=poi-mem-75d5b6cdc5-5bdv9 ip=10.244.0.7
+ocioso: memory.current=42Mi
+200 200 200 200 200 200 health sob saturacao: ok 2.14s
+200 200 200 200 200 200 
+pico: memory.peak=1.1Gi limite=1.3Gi
+restarts=0 ready=true
+2m28s       Normal   Scheduled   pod/poi-mem-75d5b6cdc5-5bdv9   Successfully assigned poi/poi-mem-75d5b6cdc5-5bdv9 to minikube
+2m22s       Normal   Pulling     pod/poi-mem-75d5b6cdc5-5bdv9   Pulling image "lucassousapereira/poi-mem:1.0"
+94s         Normal   Pulled      pod/poi-mem-75d5b6cdc5-5bdv9   Successfully pulled image "lucassousapereira/poi-mem:1.0" in 1.995s (48.051s including waiting). Image size: 204188862 bytes.
+91s         Normal   Created     pod/poi-mem-75d5b6cdc5-5bdv9   Container created
+91s         Normal   Started     pod/poi-mem-75d5b6cdc5-5bdv9   Container started
+pod/poi-cpu-b99848fc7-kn4j4 current=35811328 peak=40431616
+pod/poi-cpu-b99848fc7-n5fnq current=35844096 peak=40792064
+pod/poi-io-0 current=38178816 peak=52596736
+pod/poi-io-1 current=37851136 peak=52723712
+pod/poi-mem-75d5b6cdc5-5bdv9 current=46260224 peak=1137340416
+pod/poi-mem-75d5b6cdc5-tmrm9 current=43925504 peak=178221056
+NAME                       CPU(cores)   MEMORY(bytes)   
+poi-cpu-b99848fc7-kn4j4    5m           33Mi            
+poi-cpu-b99848fc7-n5fnq    3m           33Mi            
+poi-io-0                   33m          34Mi            
+poi-io-1                   34m          34Mi            
+poi-mem-75d5b6cdc5-5bdv9   12m          39Mi            
+poi-mem-75d5b6cdc5-tmrm9   5m           169Mi           
+NAME                               CPU(cores)   MEMORY(bytes)   
+coredns-559f6c778d-7cxmk           3m           11Mi            
+etcd-minikube                      32m          35Mi            
+kube-apiserver-minikube            63m          211Mi           
+kube-controller-manager-minikube   24m          52Mi            
+kube-proxy-sdk64                   3m           13Mi            
+kube-scheduler-minikube            13m          21Mi            
+metrics-server-768f9f6999-stdq9    7m           16Mi            
+storage-provisioner                3m           8Mi             
+NAME       CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+minikube   400m         10%      1021Mi          12%         
+minikube mem=922.7MiB / 6GiB cpu=27.57%
+               total        used        free      shared  buff/cache   available
+Mem:            7941        1535        1533          14        5194        6406
+/dev/vda1        19G  6.2G   13G  34% /

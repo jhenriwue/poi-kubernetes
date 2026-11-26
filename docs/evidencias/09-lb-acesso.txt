@@ -1,0 +1,10 @@
+# Acesso pelo load balancer (150.165.85.77:14001-14003), de fora
+# Coletado em 2026-11-26. Saída real, editada só para remover barras de progresso e dados de outros grupos.
+
+# 150.165.85.77  cpu:14001  mem:14002  io:14003
+OK    cpu/health  0.030s  {"status":"ok","app":"cpu-bound","pid":1,"cpus":4}
+OK    cpu/work    0.160s  {"iterations":100000,"digest":"34393940dc86f3df","service_ms":130.907,"pid":1}
+OK    mem/health  0.030s  {"status":"ok","app":"memory-bound","pid":1,"cpus":4,"max_inflight_per_worker":8}
+OK    mem/work    0.432s  {"size_mb":128,"passes":4,"hold_ms":400,"checksum":65536,"service_ms":402.376,"cpu_ms":107.433,"rss_held_mb":127.9,"pid":1}
+OK    io/health   0.029s  {"status":"ok","app":"io-bound","pid":1,"cpus":4,"max_inflight_per_worker":8,"data_dir":"/var/tmp/poi-io"}
+OK    io/work     0.098s  {"size_kb":1024,"ok":true,"service_ms":69.579,"write_ms":51.965,"read_ms":17.614,"cpu_ms":7.2,"disk_read_kb":1024,"disk_write_kb":1024,"pid":1}

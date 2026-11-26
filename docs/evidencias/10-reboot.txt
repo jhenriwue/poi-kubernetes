@@ -1,0 +1,66 @@
+# Teste de reboot: unit, pods, PVCs, findmnt e verify.sh de fora (IP da VM e LB)
+# Coletado em 2026-11-26. Saída real, editada só para remover barras de progresso e dados de outros grupos.
+
+Linha do tempo (coletor externo, /health a cada ~5 s; só as mudanças de estado):
+  20:35:25 lb14001=200 lb14003=200 fip8001=200
+  20:35:30 lb14001=000 lb14003=000 fip8001=000
+  20:42:12 lb14001=000 lb14003=000 fip8001=200
+  20:42:37 lb14001=200 lb14003=000 fip8001=200
+  20:42:41 lb14001=200 lb14003=200 fip8001=200
+
+unit: active (20:42:14)
+2026-11-26T20:37:07+00:00 vm-k8s-grupo-14 systemd[1]: Starting poi-minikube.service - Minikube da Atividade 5 (POI, grupo 14)...
+2026-11-26T20:42:11+00:00 vm-k8s-grupo-14 systemd[1]: Finished poi-minikube.service - Minikube da Atividade 5 (POI, grupo 14).
+pod/poi-cpu-b99848fc7-kn4j4 condition met
+pod/poi-cpu-b99848fc7-n5fnq condition met
+pod/poi-io-0 condition met
+pod/poi-io-1 condition met
+pod/poi-mem-75d5b6cdc5-5bdv9 condition met
+pod/poi-mem-75d5b6cdc5-tmrm9 condition met
+pods ready: 20:42:16
+## após reboot: uptime desde 2026-11-26 20:36:00
+● poi-minikube.service - Minikube da Atividade 5 (POI, grupo 14)
+     Loaded: loaded (/etc/systemd/system/poi-minikube.service; enabled; preset: enabled)
+     Active: active (exited) since Thu 2026-11-26 20:42:11 UTC; 12s ago
+    Process: 1418 ExecStart=/home/ubuntu/poi-kubernetes/infra/minikube-start.sh (code=exited, status=0/SUCCESS)
+   Main PID: 1418 (code=exited, status=0/SUCCESS)
+NAME                           READY   STATUS    RESTARTS        AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+pod/poi-cpu-b99848fc7-kn4j4    1/1     Running   2 (6m55s ago)   33m   10.244.0.19   minikube   <none>           <none>
+pod/poi-cpu-b99848fc7-n5fnq    1/1     Running   2 (6m55s ago)   33m   10.244.0.20   minikube   <none>           <none>
+pod/poi-io-0                   1/1     Running   2 (6m55s ago)   33m   10.244.0.24   minikube   <none>           <none>
+pod/poi-io-1                   1/1     Running   2 (6m55s ago)   33m   10.244.0.25   minikube   <none>           <none>
+pod/poi-mem-75d5b6cdc5-5bdv9   1/1     Running   2 (6m55s ago)   33m   10.244.0.21   minikube   <none>           <none>
+pod/poi-mem-75d5b6cdc5-tmrm9   1/1     Running   2 (6m55s ago)   33m   10.244.0.18   minikube   <none>           <none>
+
+NAME                                  STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/data-poi-io-0   Bound    pvc-d1ad88c8-ac82-4ae9-a0a7-1e29de564e3f   1Gi        RWO            standard       <unset>                 33m   Filesystem
+persistentvolumeclaim/data-poi-io-1   Bound    pvc-0d2008ea-684a-4678-a8f4-94d20be89aeb   1Gi        RWO            standard       <unset>                 33m   Filesystem
+TARGET          SOURCE                                                                                   FSTYPE
+/var/tmp/poi-io /dev/vda1[/var/lib/docker/volumes/minikube/_data/hostpath-provisioner/poi/data-poi-io-0] ext4
+TARGET          SOURCE                                                                                   FSTYPE
+/var/tmp/poi-io /dev/vda1[/var/lib/docker/volumes/minikube/_data/hostpath-provisioner/poi/data-poi-io-1] ext4
+minikube Up 4 minutes 127.0.0.1:32768->22/tcp, 127.0.0.1:32769->2376/tcp, 127.0.0.1:32770->5000/tcp, 127.0.0.1:32771->8443/tcp, 0.0.0.0:8001->30001/tcp, [::]:8001->30001/tcp, 0.0.0.0:8002->30002/tcp, 
+## de fora, IP flutuante da VM
+# 150.165.85.85  cpu:8001  mem:8002  io:8003
+OK    cpu/health  0.026s  {"status":"ok","app":"cpu-bound","pid":1,"cpus":4}
+OK    cpu/work    0.167s  {"iterations":100000,"digest":"34393940dc86f3df","service_ms":114.191,"pid":1}
+OK    mem/health  0.026s  {"status":"ok","app":"memory-bound","pid":1,"cpus":4,"max_inflight_per_worker":8}
+OK    mem/work    1.388s  {"size_mb":128,"passes":4,"hold_ms":400,"checksum":65536,"service_ms":1352.899,"cpu_ms":73.502,"rss_held_mb":128.0,"pid":1}
+OK    io/health   0.026s  {"status":"ok","app":"io-bound","pid":1,"cpus":4,"max_inflight_per_worker":8,"data_dir":"/var/tmp/poi-io"}
+OK    io/work     0.108s  {"size_kb":1024,"ok":true,"service_ms":79.877,"write_ms":63.219,"read_ms":16.658,"cpu_ms":20.805,"disk_read_kb":1028,"disk_write_kb":1024,"pid":1}
+## de fora, pelo LB
+# 150.165.85.77  cpu:14001  mem:14002  io:14003
+FALHA cpu/health HTTP 000  curl: (52) Empty reply from server
+FALHA cpu/work   HTTP 000  curl: (52) Empty reply from server
+FALHA mem/health HTTP 000  curl: (52) Empty reply from server
+FALHA mem/work   HTTP 000  curl: (52) Empty reply from server
+FALHA io/health  HTTP 000  curl: (52) Empty reply from server
+FALHA io/work    HTTP 000  curl: (52) Empty reply from server
+## de fora, pelo LB (20:43:00)
+# 150.165.85.77  cpu:14001  mem:14002  io:14003
+OK    cpu/health  0.027s  {"status":"ok","app":"cpu-bound","pid":1,"cpus":4}
+OK    cpu/work    0.115s  {"iterations":100000,"digest":"34393940dc86f3df","service_ms":87.12,"pid":1}
+OK    mem/health  0.035s  {"status":"ok","app":"memory-bound","pid":1,"cpus":4,"max_inflight_per_worker":8}
+OK    mem/work    0.431s  {"size_mb":128,"passes":4,"hold_ms":400,"checksum":65536,"service_ms":401.221,"cpu_ms":53.396,"rss_held_mb":128.0,"pid":1}
+OK    io/health   0.029s  {"status":"ok","app":"io-bound","pid":1,"cpus":4,"max_inflight_per_worker":8,"data_dir":"/var/tmp/poi-io"}
+OK    io/work     0.391s  {"size_kb":1024,"ok":true,"service_ms":359.244,"write_ms":343.304,"read_ms":15.941,"cpu_ms":5.519,"disk_read_kb":1024,"disk_write_kb":1024,"pid":1}

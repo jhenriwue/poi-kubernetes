@@ -1,0 +1,17 @@
+# infra/install-docker-minikube.sh na VM (1ª execução, resumida)
+# Coletado em 2026-11-26. Saída real, editada só para remover barras de progresso e dados de outros grupos.
+
+==> Instalando Docker Engine (download.docker.com, noble)
+Setting up containerd.io (2.4.2-4~ubuntu.24.04~noble) ...
+Setting up docker-ce-cli (5:29.10.1-1~ubuntu.24.04~noble) ...
+Setting up docker-ce-rootless-extras (5:29.10.1-1~ubuntu.24.04~noble) ...
+Setting up docker-ce (5:29.10.1-1~ubuntu.24.04~noble) ...
+==> Adicionando ubuntu ao grupo docker (vale no próximo login ou com 'newgrp docker')
+==> Instalando minikube v1.39.0
+==> Instalando kubectl v1.37.0
+==> Versões
+Docker version 29.10.1, build c48360f
+v1.39.0
+Client Version: v1.37.0
+/dev/vda1        19G  2.6G   16G  14% /
+exit=0

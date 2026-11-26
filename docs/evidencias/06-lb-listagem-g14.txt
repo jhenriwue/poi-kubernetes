@@ -1,0 +1,14 @@
+# Listagem do poi-atividades (só leitura): resumo e recursos do grupo 14. Listeners de outros grupos omitidos.
+# Coletado em 2026-11-26. Saída real, editada só para remover barras de progresso e dados de outros grupos.
+
+Dois LBs com o nome poi-atividades no projeto:
+  57c2b14a-b746-4f34-8719-d0627e409609  VIP 10.5.8.242  FIP 150.165.85.77  provisioning ACTIVE  (115 listeners)  <- usado
+  (um segundo LB com o mesmo nome, em provisioning ERROR e sem FIP; não é do grupo 14 e não foi alterado)
+
+Recursos do grupo 14 (Atividade 4, criados em 2026-10-29, membros na VM antiga 10.5.10.184, sem porta no Neutron):
+ 2214  ssh-grupo14                  TCP   None     pool=pool-ssh-grupo14             10.5.10.184:22/ERROR
+14001  app-cpu-grupo14              TCP   None     pool=pool-cpu-grupo14             10.5.10.184:8001/ERROR
+14002  app-memory-grupo14           TCP   None     pool=pool-memory-grupo14          10.5.10.184:8002/ERROR
+14003  app-io-grupo14               TCP   None     pool=pool-io-grupo14              10.5.10.184:8003/ERROR
+
+Portas 14001-14003 antes da limpeza: em uso pelos listeners acima (grupo 14, Atividade 4).

@@ -1,0 +1,26 @@
+# Primeiro deploy (StorageClass standard): workers, findmnt nos pods da io-bound e PVs
+# Coletado em 2026-11-26. Saída real, editada só para remover barras de progresso e dados de outros grupos.
+
+pod/poi-cpu-b99848fc7-kn4j4: poi-entrypoint: cpu-bound na porta 8001: 1 workers (cota de CPU do cgroup; nproc=4, cota=1)
+pod/poi-cpu-b99848fc7-n5fnq: poi-entrypoint: cpu-bound na porta 8001: 1 workers (cota de CPU do cgroup; nproc=4, cota=1)
+pod/poi-io-0: poi-entrypoint: io-bound na porta 8003: 1 workers (cota de CPU do cgroup; nproc=4, cota=1)
+pod/poi-io-1: poi-entrypoint: io-bound na porta 8003: 1 workers (cota de CPU do cgroup; nproc=4, cota=1)
+pod/poi-mem-75d5b6cdc5-5bdv9: poi-entrypoint: memory-bound na porta 8002: 1 workers (WORKERS; nproc=4, cota=1)
+pod/poi-mem-75d5b6cdc5-tmrm9: poi-entrypoint: memory-bound na porta 8002: 1 workers (WORKERS; nproc=4, cota=1)
+
+== poi-io-0
+TARGET          SOURCE                                                                                   FSTYPE OPTIONS
+/var/tmp/poi-io /dev/vda1[/var/lib/docker/volumes/minikube/_data/hostpath-provisioner/poi/data-poi-io-0] ext4   rw,relatime,discard,errors=remount-ro,commit=30
+== poi-io-1
+TARGET          SOURCE                                                                                   FSTYPE OPTIONS
+/var/tmp/poi-io /dev/vda1[/var/lib/docker/volumes/minikube/_data/hostpath-provisioner/poi/data-poi-io-1] ext4   rw,relatime,discard,errors=remount-ro,commit=30
+
+NAME                                       CLAIM           PATH                                          SC
+pvc-0d2008ea-684a-4678-a8f4-94d20be89aeb   data-poi-io-1   /tmp/hostpath-provisioner/poi/data-poi-io-1   standard
+pvc-d1ad88c8-ac82-4ae9-a0a7-1e29de564e3f   data-poi-io-0   /tmp/hostpath-provisioner/poi/data-poi-io-0   standard
+TARGET     SOURCE                                                   FSTYPE  SIZE
+/tmp/hostpath-provisioner
+           /dev/vda1[/var/lib/docker/volumes/minikube/_data/hostpath-provisioner]
+                                                                    ext4   18.3G
+TARGET SOURCE                                            FSTYPE
+/var   /dev/vda1[/var/lib/docker/volumes/minikube/_data] ext4

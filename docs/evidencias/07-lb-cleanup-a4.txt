@@ -1,0 +1,20 @@
+# lb-g14.sh cleanup-a4 (sobras da Atividade 4)
+# Coletado em 2026-11-26. Saída real, editada só para remover barras de progresso e dados de outros grupos.
+
+apagando healthmonitor hm-ssh-grupo14 (d4199d84-5daf-47c9-9ab7-64b134bf6bdb)
+apagando healthmonitor hm-cpu-grupo14 (af90d5d8-06eb-45a9-9d20-a2095ed4c549)
+apagando healthmonitor hm-memory-grupo14 (012a6ea9-f534-441c-b859-c6c10a33fd35)
+apagando healthmonitor hm-io-grupo14 (ce2ec163-46e0-49d7-ae9b-fa00555d7e7a)
+apagando pool pool-ssh-grupo14 (07ee17d2-1382-44e2-914c-a971b3755008)
+apagando pool pool-cpu-grupo14 (f2ea6bbe-c3dc-4cff-9da0-2e7c259601fd)
+apagando pool pool-memory-grupo14 (08ea5359-6a7d-4720-b057-a5d328d58752)
+apagando pool pool-io-grupo14 (bc075db5-3aea-482b-911e-e1439c74b2fd)
+apagando listener ssh-grupo14 (4402b1de-d8d0-491d-99eb-1df9f0783cf5)
+apagando listener app-cpu-grupo14 (e2bba6c0-2797-400c-838c-5ef81aa0deaf)
+apagando listener app-memory-grupo14 (386f6cdf-9dae-4e4c-b0fd-0a64bea91125)
+apagando listener app-io-grupo14 (db364b85-4776-4c3b-a446-cfc75b34d6e9)
+
+Conferência depois:
+nenhum listener grupo14/g14 nem porta 2214/14001-14003
+nenhum pool grupo14/g14
+nenhum hm grupo14/g14

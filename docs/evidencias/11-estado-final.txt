@@ -1,0 +1,101 @@
+# Estado final do cluster
+# Coletado em 2026-11-26. Saída real, editada só para remover barras de progresso e dados de outros grupos.
+
+$ cd /home/ubuntu/poi-kubernetes
+$ minikube profile list
+┌──────────┬────────┬─────────┬──────────────┬─────────┬────────┬───────┬────────────────┬────────────────────┐
+│ PROFILE  │ DRIVER │ RUNTIME │      IP      │ VERSION │ STATUS │ NODES │ ACTIVE PROFILE │ ACTIVE KUBECONTEXT │
+├──────────┼────────┼─────────┼──────────────┼─────────┼────────┼───────┼────────────────┼────────────────────┤
+│ [32mminikube[0m │ [32mdocker[0m │ [32mdocker[0m  │ [32m192.168.49.2[0m │ [32mv1.37.0[0m │ [32mOK[0m     │ [32m1[0m     │ [32m*[0m              │ [32m*[0m                  │
+└──────────┴────────┴─────────┴──────────────┴─────────┴────────┴───────┴────────────────┴────────────────────┘
+$ kubectl get nodes -o wide
+NAME       STATUS   ROLES           AGE   VERSION   INTERNAL-IP    EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION             CONTAINER-RUNTIME
+minikube   Ready    control-plane   35m   v1.37.0   192.168.49.2   <none>        Debian GNU/Linux 12 (bookworm)   6.8.0-87-generic (amd64)   docker://29.7.2
+$ kubectl apply -k k8s/
+namespace/poi unchanged
+configmap/poi-cpu unchanged
+configmap/poi-io unchanged
+configmap/poi-mem unchanged
+service/poi-cpu unchanged
+service/poi-io unchanged
+service/poi-io-headless unchanged
+service/poi-mem unchanged
+deployment.apps/poi-cpu unchanged
+deployment.apps/poi-mem unchanged
+statefulset.apps/poi-io configured
+$ kubectl -n poi get deploy,sts,pods,svc,endpointslices,pvc,cm -o wide
+NAME                      READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                          SELECTOR
+deployment.apps/poi-cpu   2/2     2            2           35m   app          lucassousapereira/poi-cpu:1.0   app.kubernetes.io/name=poi-cpu
+deployment.apps/poi-mem   2/2     2            2           35m   app          lucassousapereira/poi-mem:1.0   app.kubernetes.io/name=poi-mem
+
+NAME                      READY   AGE   CONTAINERS   IMAGES
+statefulset.apps/poi-io   2/2     35m   app          lucassousapereira/poi-io:1.0
+
+NAME                           READY   STATUS    RESTARTS        AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+pod/poi-cpu-b99848fc7-kn4j4    1/1     Running   2 (8m14s ago)   35m   10.244.0.19   minikube   <none>           <none>
+pod/poi-cpu-b99848fc7-n5fnq    1/1     Running   2 (8m14s ago)   35m   10.244.0.20   minikube   <none>           <none>
+pod/poi-io-0                   1/1     Running   2 (8m14s ago)   35m   10.244.0.24   minikube   <none>           <none>
+pod/poi-io-1                   1/1     Running   2 (8m14s ago)   35m   10.244.0.25   minikube   <none>           <none>
+pod/poi-mem-75d5b6cdc5-5bdv9   1/1     Running   2 (8m14s ago)   35m   10.244.0.21   minikube   <none>           <none>
+pod/poi-mem-75d5b6cdc5-tmrm9   1/1     Running   2 (8m14s ago)   35m   10.244.0.18   minikube   <none>           <none>
+
+NAME                      TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)          AGE   SELECTOR
+service/poi-cpu           NodePort    10.103.193.122   <none>        8001:30001/TCP   35m   app.kubernetes.io/name=poi-cpu
+service/poi-io            NodePort    10.97.63.160     <none>        8003:30003/TCP   35m   app.kubernetes.io/name=poi-io
+service/poi-io-headless   ClusterIP   None             <none>        8003/TCP         35m   app.kubernetes.io/name=poi-io
+service/poi-mem           NodePort    10.101.119.55    <none>        8002:30002/TCP   35m   app.kubernetes.io/name=poi-mem
+
+NAME                                                   ADDRESSTYPE   PORTS   ENDPOINTS                 AGE
+endpointslice.discovery.k8s.io/poi-cpu-w2bgh           IPv4          8001    10.244.0.19,10.244.0.20   35m
+endpointslice.discovery.k8s.io/poi-io-458l7            IPv4          8003    10.244.0.24,10.244.0.25   35m
+endpointslice.discovery.k8s.io/poi-io-headless-qnqnc   IPv4          8003    10.244.0.24,10.244.0.25   35m
+endpointslice.discovery.k8s.io/poi-mem-275qh           IPv4          8002    10.244.0.18,10.244.0.21   35m
+
+NAME                                  STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/data-poi-io-0   Bound    pvc-d1ad88c8-ac82-4ae9-a0a7-1e29de564e3f   1Gi        RWO            standard       <unset>                 35m   Filesystem
+persistentvolumeclaim/data-poi-io-1   Bound    pvc-0d2008ea-684a-4678-a8f4-94d20be89aeb   1Gi        RWO            standard       <unset>                 35m   Filesystem
+
+NAME                         DATA   AGE
+configmap/kube-root-ca.crt   1      35m
+configmap/poi-cpu            1      35m
+configmap/poi-io             3      35m
+configmap/poi-mem            2      35m
+$ kubectl get pv,sc
+NAME                                                        CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM               STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE
+persistentvolume/pvc-0d2008ea-684a-4678-a8f4-94d20be89aeb   1Gi        RWO            Delete           Bound    poi/data-poi-io-1   standard       <unset>                          34m
+persistentvolume/pvc-d1ad88c8-ac82-4ae9-a0a7-1e29de564e3f   1Gi        RWO            Delete           Bound    poi/data-poi-io-0   standard       <unset>                          34m
+
+NAME                                             PROVISIONER                RECLAIMPOLICY   VOLUMEBINDINGMODE   ALLOWVOLUMEEXPANSION   AGE
+storageclass.storage.k8s.io/standard (default)   k8s.io/minikube-hostpath   Delete          Immediate           false                  35m
+$ kubectl describe node minikube
+$ sed -n '/^Capacity:/,/^Allocatable:/p;/^Allocated resources:/,/^Events:/p'
+Capacity:
+  cpu:                4
+  ephemeral-storage:  19682557952
+  hugepages-1Gi:      0
+  hugepages-2Mi:      0
+  memory:             8131816Ki
+  pods:               110
+Allocatable:
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests      Limits
+  --------           --------      ------
+  cpu                2450m (61%)   6 (150%)
+  memory             3442Mi (43%)  3754Mi (47%)
+  ephemeral-storage  0 (0%)        0 (0%)
+  hugepages-1Gi      0 (0%)        0 (0%)
+  hugepages-2Mi      0 (0%)        0 (0%)
+Events:
+$ docker inspect minikube --format 'RestartPolicy={{.HostConfig.RestartPolicy.Name}} Memory={{.HostConfig.Memory}}'
+RestartPolicy=no Memory=6442450944
+$ kubectl -n poi get pod poi-io-0 -o 'jsonpath={.spec.securityContext}{"\n"}{.spec.containers[0].resources}{"\n"}'
+{"fsGroup":10001,"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001,"seccompProfile":{"type":"RuntimeDefault"}}
+{"limits":{"cpu":"1","memory":"256Mi"},"requests":{"cpu":"200m","memory":"128Mi"}}
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:            7941        1374        4667          14        2162        6566
+Swap:              0           0           0
+$ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1        19G  6.2G   13G  34% /
