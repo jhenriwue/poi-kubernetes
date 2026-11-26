@@ -1,0 +1,22 @@
+# Teste: cpu-bound escalada para 0 réplicas (sem endpoints) e de volta para 2
+# Coletado em 2026-11-26. Saída real.
+
+$ kubectl -n poi scale deploy/poi-cpu --replicas=0
+deployment.apps/poi-cpu scaled
+$ kubectl -n poi get endpointslices -l kubernetes.io/service-name=poi-cpu -o custom-columns=NAME:.metadata.name,ENDPOINTS:.endpoints
+NAME            ENDPOINTS
+poi-cpu-w2bgh   <nil>
+$ curl -sS -m 5 http://10.5.11.212:8001/health        # na VM
+curl: (7) Failed to connect to 10.5.11.212 port 8001 after 0 ms: Couldn't connect to server
+
+# de fora: hora, HTTP de http://150.165.85.77:14001/health, operating_status do membro g14-cpu-vm
+20:47:33 000 ONLINE
+20:47:53 000 ONLINE
+20:48:08 000 ERROR          # health monitor TCP: 3 falhas (delay 10 s) → membro fora
+20:48:19 000 ERROR
+20:49:16 000 ERROR
+
+$ kubectl -n poi scale deploy/poi-cpu --replicas=2
+deployment "poi-cpu" successfully rolled out
+20:50:03 000 ERROR
+20:50:21 200 ONLINE         # 3 checagens TCP OK → membro de volta
