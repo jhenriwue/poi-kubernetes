@@ -2,7 +2,7 @@
 # Conduz uma execução completa de um cenário (roda no computador local, que acessa as duas VMs):
 #   1. prepara o cluster (scripts/cenario.sh) e registra o estado inicial;
 #   2. inicia o coletor na VM do cluster e o k6 na VM de carga;
-#   3. registra prints no fim de cada degrau de carga (pods, HPA, VPA);
+#   3. registra prints no fim de cada degrau de carga (pods, HPA, VPA) e, no pico, o describe do HPA/VPA;
 #   4. depois do k6, continua coletando por POS segundos (redução de réplicas/recursos sem carga);
 #   5. copia os dados das duas VMs para resultados/APP-CENARIO/.
 #
@@ -56,6 +56,13 @@ for m in "${marcos[@]}"; do
     while [ $(( $(date +%s) - inicio )) -lt $((t - 10)) ]; do sleep 5; done
     log "print $nome"
     p "$nome" "$estado"
+    # no pico, o detalhe da política em ação: eventos do HPA ou recomendação do VPA
+    if [ "$nome" = 05-pico ]; then
+        case "$cenario" in
+            hpa-*) log "print 05b-describe-hpa"; p 05b-describe-hpa "kubectl -n poi describe hpa poi-$app" ;;
+            vpa-*) log "print 05b-describe-vpa"; p 05b-describe-vpa "kubectl -n poi describe vpa poi-$app" ;;
+        esac
+    fi
 done
 
 until g "test -f $remoto/FIM" 2>/dev/null; do sleep 10; done
