@@ -1,32 +1,6 @@
-+--------------------------------------+-------------------+--------+-------------------------------------+--------------------------+---------------+
-| ID                                   | Name              | Status | Networks                            | Image                    | Flavor        |
-+--------------------------------------+-------------------+--------+-------------------------------------+--------------------------+---------------+
-| 1b762e48-a0f5-4d5b-b2e2-28b0fd02ac3f | vm-carga-grupo-14 | ACTIVE | provider=10.5.9.15                  | ubuntu-24.04             | general.small |
-| 19dd255e-6612-4bb6-b547-1b8b11fc6069 | vm-k8s-grupo-14   | ACTIVE | provider=10.5.11.212, 150.165.85.85 | N/A (booted from volume) | general.large |
-+--------------------------------------+-------------------+--------+-------------------------------------+--------------------------+---------------+
-addresses:
-  provider:
-  - 10.5.9.15
-created: '2026-12-08T17:31:31Z'
-flavor:
-  description: null
-  disk: 20
-  ephemeral: 0
-  extra_specs:
-    aggregate_instance_extra_specs:type: general
-  id: general.small
-  is_disabled: null
-  is_public: true
-  location: null
-  name: general.small
-  original_name: general.small
-  ram: 2048
-  rxtx_factor: null
-  swap: 0
-  vcpus: 1
-image: ubuntu-24.04 (8ac7c385-d5d2-488a-82a4-4e1b57ffa6b1)
-key_name: grupo14-key
-name: vm-carga-grupo-14
-security_groups:
-- name: grupo14-sg
-status: ACTIVE
++-------------------+--------+-------------------------------------+---------------+
+| Name              | Status | Networks                            | Flavor        |
++-------------------+--------+-------------------------------------+---------------+
+| vm-carga-grupo-14 | ACTIVE | provider=10.5.9.15                  | general.small |
+| vm-k8s-grupo-14   | ACTIVE | provider=10.5.11.212, 150.165.85.85 | general.large |
++-------------------+--------+-------------------------------------+---------------+

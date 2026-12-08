@@ -41,11 +41,24 @@ def main():
     f = fonte(a.tamanho)
     larg_c = f.getbbox("M")[2]
     alt_l = int(a.tamanho * 1.35)
-    cmd_linha = f"{a.prompt} {a.cmd}"
-    colunas = max([len(cmd_linha)] + [len(l) for l in linhas] + [60])
+    # comando longo quebrado em linhas (largura da saída, mínimo 80 colunas), para a imagem caber na página
+    largura_cols = max([len(l) for l in linhas] + [80])
+    cmd_linhas, resto, primeira = [], a.cmd, True
+    while resto:
+        cab = (len(a.prompt) + 1) if primeira else 2
+        cabe = largura_cols - cab
+        if len(resto) <= cabe:
+            corte = len(resto)
+        else:
+            corte = resto.rfind(" ", 0, cabe - 2)
+            corte = corte if corte > 0 else cabe - 2
+        trecho, resto = resto[:corte], resto[corte:].lstrip()
+        cmd_linhas.append(trecho + (" \\" if resto else ""))
+        primeira = False
+    colunas = max([len(a.prompt) + 1 + len(cmd_linhas[0])] + [len(l) for l in linhas] + [60])
     margem, barra = 14, 30
     largura = margem * 2 + colunas * larg_c
-    altura = barra + margem * 2 + alt_l * (len(linhas) + 1)
+    altura = barra + margem * 2 + alt_l * (len(linhas) + len(cmd_linhas))
 
     img = Image.new("RGB", (largura, altura), FUNDO)
     d = ImageDraw.Draw(img)
@@ -57,7 +70,10 @@ def main():
 
     y = barra + margem
     d.text((margem, y), a.prompt, font=f, fill=PROMPT)
-    d.text((margem + (len(a.prompt) + 1) * larg_c, y), a.cmd, font=f, fill=COMANDO)
+    d.text((margem + (len(a.prompt) + 1) * larg_c, y), cmd_linhas[0], font=f, fill=COMANDO)
+    for c in cmd_linhas[1:]:
+        y += alt_l
+        d.text((margem + 2 * larg_c, y), c, font=f, fill=COMANDO)
     for l in linhas:
         y += alt_l
         d.text((margem, y), l, font=f, fill=TEXTO)
