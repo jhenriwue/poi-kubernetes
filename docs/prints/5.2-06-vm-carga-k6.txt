@@ -1,0 +1,7 @@
+1
+               total        used        free      shared  buff/cache   available
+Mem:           1.9Gi       315Mi       1.0Gi       4.0Mi       750Mi       1.6Gi
+k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)
+{"status":"ok","app":"cpu-bound","pid":1,"cpus":4}  (0.009879s)
+{"status":"ok","app":"memory-bound","pid":1,"cpus":4,"max_inflight_per_worker":8}  (0.005373s)
+{"status":"ok","app":"io-bound","pid":1,"cpus":4,"max_inflight_per_worker":8,"data_dir":"/var/tmp/poi-io"}  (0.005055s)

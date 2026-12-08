@@ -1,0 +1,8 @@
+NAME                                        READY   STATUS    RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+vpa-admission-controller-54bf55d747-pb9k7   1/1     Running   0          30m   10.244.0.30   minikube   <none>           <none>
+vpa-recommender-69958bbf7c-l8qzk            1/1     Running   0          30m   10.244.0.32   minikube   <none>           <none>
+vpa-updater-74dd85587-f7cjd                 1/1     Running   0          30m   10.244.0.31   minikube   <none>           <none>
+verticalpodautoscalercheckpoints.autoscaling.k8s.io   Namespaced   v1(storage)   2026-12-08T17:15:51Z
+verticalpodautoscalers.autoscaling.k8s.io             Namespaced   v1(storage)   2026-12-08T17:15:54Z
+NAME                 WEBHOOKS   AGE
+vpa-webhook-config   1          29m

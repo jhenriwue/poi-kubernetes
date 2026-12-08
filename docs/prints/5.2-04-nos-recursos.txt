@@ -1,0 +1,20 @@
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests      Limits
+  --------           --------      ------
+  cpu                2600m (65%)   6600m (165%)
+  memory             3898Mi (49%)  6254Mi (78%)
+  ephemeral-storage  0 (0%)        0 (0%)
+  hugepages-1Gi      0 (0%)        0 (0%)
+NAMESPACE     NAME                                        CPU(cores)   MEMORY(bytes)   
+kube-system   etcd-minikube                               39m          350Mi           
+kube-system   kube-apiserver-minikube                     75m          335Mi           
+poi           poi-mem-75d5b6cdc5-tmrm9                    4m           85Mi            
+kube-system   coredns-559f6c778d-7cxmk                    4m           74Mi            
+kube-system   kube-scheduler-minikube                     16m          70Mi            
+kube-system   kube-controller-manager-minikube            26m          62Mi            
+kube-system   kube-proxy-sdk64                            1m           59Mi            
+poi           poi-io-0                                    4m           43Mi            
+poi           poi-mem-75d5b6cdc5-5bdv9                    4m           41Mi            
+poi           poi-io-1                                    4m           40Mi            
+poi           poi-cpu-b99848fc7-7xqpx                     4m           33Mi            
