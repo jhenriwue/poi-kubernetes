@@ -1,0 +1,37 @@
+Name:                                                  poi-cpu
+Namespace:                                             poi
+Labels:                                                app.kubernetes.io/name=poi-cpu
+                                                       app.kubernetes.io/part-of=poi
+                                                       poi/politica=hpa-1
+Annotations:                                           <none>
+CreationTimestamp:                                     Tue, 08 Dec 2026 18:58:28 +0000
+Reference:                                             Deployment/poi-cpu
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  117% (585m) / 80%
+Min replicas:                                          1
+Max replicas:                                          4
+Behavior:
+  Scale Up:
+    Stabilization Window: 60 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods  Value: 1  Period: 60 seconds
+  Scale Down:
+    Stabilization Window: 300 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods  Value: 1  Period: 60 seconds
+Deployment pods:    4 current / 4 desired
+Conditions:
+  Type            Status  Reason            Message
+  ----            ------  ------            -------
+  AbleToScale     True    ReadyForNewScale  recommended size matches current size
+  ScalingActive   True    ValidMetricFound  the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  True    TooManyReplicas   the desired replica count is more than the maximum replica count
+  ScaledToZero    False   NotScaledToZero   the HPA controller did not scale the workload to zero
+Events:
+  Type    Reason             Age   From                       Message
+  ----    ------             ----  ----                       -------
+  Normal  SuccessfulRescale  10m   horizontal-pod-autoscaler  New size: 2; reason: cpu resource utilization (percentage of request) above target
+  Normal  SuccessfulRescale  5m7s  horizontal-pod-autoscaler  New size: 3; reason: cpu resource utilization (percentage of request) above target
+  Normal  SuccessfulRescale  4m4s  horizontal-pod-autoscaler  New size: 4; reason: cpu resource utilization (percentage of request) above target
