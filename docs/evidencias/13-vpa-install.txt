@@ -1,0 +1,74 @@
+Note: switching to 'de59752fd24e25cca63e8e779561b97c9240623a'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at de59752 Merge pull request #10473 from adrianmoisey/vpa-release-1.8
+customresourcedefinition.apiextensions.k8s.io/verticalpodautoscalercheckpoints.autoscaling.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/verticalpodautoscalers.autoscaling.k8s.io created
+clusterrole.rbac.authorization.k8s.io/system:metrics-reader created
+clusterrole.rbac.authorization.k8s.io/system:vpa-actor created
+clusterrole.rbac.authorization.k8s.io/system:vpa-status-actor created
+clusterrole.rbac.authorization.k8s.io/system:vpa-checkpoint-actor created
+clusterrole.rbac.authorization.k8s.io/system:evictioner created
+clusterrole.rbac.authorization.k8s.io/system:vpa-updater-in-place created
+clusterrolebinding.rbac.authorization.k8s.io/system:vpa-updater-in-place-binding created
+clusterrolebinding.rbac.authorization.k8s.io/system:metrics-reader created
+clusterrolebinding.rbac.authorization.k8s.io/system:vpa-actor created
+clusterrolebinding.rbac.authorization.k8s.io/system:vpa-status-actor created
+clusterrolebinding.rbac.authorization.k8s.io/system:vpa-checkpoint-actor created
+clusterrole.rbac.authorization.k8s.io/system:vpa-target-reader created
+clusterrolebinding.rbac.authorization.k8s.io/system:vpa-target-reader-binding created
+clusterrolebinding.rbac.authorization.k8s.io/system:vpa-evictioner-binding created
+serviceaccount/vpa-admission-controller created
+serviceaccount/vpa-recommender created
+serviceaccount/vpa-updater created
+clusterrole.rbac.authorization.k8s.io/system:vpa-admission-controller created
+clusterrolebinding.rbac.authorization.k8s.io/system:vpa-admission-controller created
+clusterrole.rbac.authorization.k8s.io/system:vpa-status-reader created
+clusterrolebinding.rbac.authorization.k8s.io/system:vpa-status-reader-binding created
+role.rbac.authorization.k8s.io/system:leader-locking-vpa-updater created
+rolebinding.rbac.authorization.k8s.io/system:leader-locking-vpa-updater created
+role.rbac.authorization.k8s.io/system:leader-locking-vpa-recommender created
+rolebinding.rbac.authorization.k8s.io/system:leader-locking-vpa-recommender created
+deployment.apps/vpa-updater created
+deployment.apps/vpa-recommender created
+Generating certs for the VPA Admission Controller in /tmp/vpa-certs.
+Certificate request self-signature ok
+subject=CN = vpa-webhook.kube-system.svc
+Uploading certs to the cluster.
+secret/vpa-tls-certs created
+Deleting /tmp/vpa-certs.
+service/vpa-webhook created
+deployment.apps/vpa-admission-controller created
+service/vpa-webhook unchanged
+deployment.apps/vpa-recommender patched
+deployment.apps/vpa-updater patched
+Waiting for deployment "vpa-recommender" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "vpa-recommender" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "vpa-recommender" rollout to finish: 1 old replicas are pending termination...
+deployment "vpa-recommender" successfully rolled out
+deployment "vpa-updater" successfully rolled out
+deployment "vpa-admission-controller" successfully rolled out
+NAME                                                  SCOPE        VERSIONS      CREATED AT
+verticalpodautoscalers.autoscaling.k8s.io             Namespaced   v1(storage)   2026-12-08T17:15:54Z
+verticalpodautoscalercheckpoints.autoscaling.k8s.io   Namespaced   v1(storage)   2026-12-08T17:15:51Z
+NAME                 WEBHOOKS   AGE
+vpa-webhook-config   1          4s
+NAME                                            READY   STATUS        RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+pod/vpa-admission-controller-54bf55d747-pb9k7   1/1     Running       0          79s   10.244.0.30   minikube   <none>           <none>
+pod/vpa-recommender-69958bbf7c-l8qzk            1/1     Running       0          78s   10.244.0.32   minikube   <none>           <none>
+pod/vpa-recommender-785f59768d-g8l4j            1/1     Terminating   0          89s   10.244.0.29   minikube   <none>           <none>
+pod/vpa-updater-74dd85587-f7cjd                 1/1     Running       0          78s   10.244.0.31   minikube   <none>           <none>

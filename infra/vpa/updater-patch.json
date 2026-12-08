@@ -1,0 +1,16 @@
+[
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/args",
+    "value": [
+      "--updater-interval=15s",
+      "--min-replicas=1",
+      "--in-recommendation-bounds-eviction-lifetime-threshold=2m"
+    ]
+  },
+  {
+    "op": "replace",
+    "path": "/spec/template/spec/containers/0/resources/requests/memory",
+    "value": "128Mi"
+  }
+]

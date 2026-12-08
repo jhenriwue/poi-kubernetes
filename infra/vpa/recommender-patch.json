@@ -1,0 +1,22 @@
+[
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/args",
+    "value": [
+      "--recommender-interval=15s",
+      "--cpu-histogram-decay-half-life=5m",
+      "--memory-histogram-decay-half-life=5m",
+      "--memory-aggregation-interval=2m",
+      "--memory-aggregation-interval-count=5",
+      "--confidence-interval-cpu=10m",
+      "--confidence-interval-memory=10m",
+      "--pod-recommendation-min-memory-mb=32",
+      "--memory-saver=true"
+    ]
+  },
+  {
+    "op": "replace",
+    "path": "/spec/template/spec/containers/0/resources/requests/memory",
+    "value": "128Mi"
+  }
+]
