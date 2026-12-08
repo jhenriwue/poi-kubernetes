@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Prepara o cluster para um cenário de teste (roda na VM do cluster):
-#   1. remove HPAs, VPAs e checkpoints do VPA do namespace poi;
+#   1. remove HPAs, VPAs e checkpoints do VPA do namespace poi (e, nos cenários com VPA, reinicia o
+#      recommender, que guarda o histórico de consumo na memória);
 #   2. zera as réplicas, reaplica os manifestos (k8s/) e recria os pods das três apps, que voltam aos
 #      recursos originais (um VPA anterior pode ter alterado os recursos dos pods em execução);
 #   3. deixa as outras duas apps com 1 réplica e a app testada com 2 (referência e VPA) ou 1 (HPA, que
@@ -28,6 +29,13 @@ done
 for a in cpu mem io; do
     kubectl -n poi wait --for=delete pod -l "app.kubernetes.io/name=poi-$a" --timeout=180s >/dev/null 2>&1 || true
 done
+# O recommender do VPA guarda na memória o histórico de consumo de cada container (agrupado pelos rótulos
+# dos pods), mesmo depois de o VPA e os checkpoints serem apagados. Reiniciá-lo faz cada cenário com VPA
+# começar sem o histórico do anterior.
+case "$cenario" in
+    vpa-*) kubectl -n kube-system rollout restart deployment/vpa-recommender >/dev/null
+           kubectl -n kube-system rollout status deployment/vpa-recommender --timeout=180s ;;
+esac
 kubectl apply -k k8s/ >/dev/null
 for a in cpu mem io; do
     kubectl -n poi rollout status "${KIND[$a]}/poi-$a" --timeout=300s
