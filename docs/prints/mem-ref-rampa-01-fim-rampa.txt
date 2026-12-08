@@ -1,0 +1,11 @@
+POD                        STATUS    READY   CPU_REQ   CPU_LIM   MEM_REQ   MEM_LIM   RESTARTS
+poi-cpu-856779f74b-hfw8w   Running   true    500m      1         128Mi     256Mi     0
+poi-io-0                   Running   true    200m      1         128Mi     256Mi     0
+poi-mem-68899bbdc-7f59n    Running   true    100m      1         1280Mi    1280Mi    0
+poi-mem-68899bbdc-tk6qs    Running   true    100m      1         1280Mi    1280Mi    0
+
+NAME                       CPU(cores)   MEMORY(bytes)   
+poi-cpu-856779f74b-hfw8w   3m           33Mi            
+poi-io-0                   3m           33Mi            
+poi-mem-68899bbdc-7f59n    1000m        709Mi           
+poi-mem-68899bbdc-tk6qs    1001m        512Mi           

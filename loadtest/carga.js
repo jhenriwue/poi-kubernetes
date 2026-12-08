@@ -51,7 +51,7 @@ export const options = {
       startRate: PERFIL === 'rampa' ? 1 : Math.max(1, Math.round(REF * 0.1)),
       timeUnit: '1s',
       preAllocatedVUs: 50,
-      maxVUs: 600,
+      maxVUs: 1000,
       stages: PERFIS[PERFIL],
     },
   },

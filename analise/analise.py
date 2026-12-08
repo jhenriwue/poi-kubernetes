@@ -96,8 +96,13 @@ def serie_temporal(k6, por_ts):
     s = pd.DataFrame({
         "vazao": reqs.groupby(b(reqs.t)).size() / JANELA,
         "p95": dur.groupby(b(dur.t)).metric_value.quantile(0.95),
-        "erros": falhas.groupby(b(falhas.t)).metric_value.mean() * 100,
     })
+    # demanda não atendida: respostas com erro + requisições que o k6 não chegou a enviar (dropped_iterations)
+    drop = k6[k6.metric_name == "dropped_iterations"]
+    nf = falhas.groupby(b(falhas.t)).metric_value.agg(["sum", "count"])
+    nd = drop.groupby(b(drop.t)).metric_value.sum()
+    nf = nf.join(nd.rename("drop"), how="outer").fillna(0)
+    s["erros"] = (nf["sum"] + nf["drop"]) / (nf["count"] + nf["drop"]).replace(0, np.nan) * 100
     c = por_ts.groupby(b(por_ts.t))[["prontas", "cpu_res", "cpu_uso", "mem_res", "mem_uso"]].mean()
     return s.join(c, how="outer").sort_index()
 
@@ -118,7 +123,8 @@ def resumo_estagios(app, cen, k6, por_ts, reinicios, cpu_gerador, ref):
             "p50_ms": round(d.metric_value.quantile(0.5), 1) if len(d) else np.nan,
             "p95_ms": round(d.metric_value.quantile(0.95), 1) if len(d) else np.nan,
             "p99_ms": round(d.metric_value.quantile(0.99), 1) if len(d) else np.nan,
-            "erros_pct": round(f.metric_value.mean() * 100, 2) if len(f) else np.nan,
+            "erros_pct": round((f.metric_value.sum() + sel(drop).metric_value.sum()) * 100
+                               / (len(f) + sel(drop).metric_value.sum()), 2) if len(f) else np.nan,
             "descartadas": int(sel(drop).metric_value.sum()),
             "replicas_prontas": round(c.prontas.mean(), 2), "cpu_reservada_m": round(c.cpu_res.mean()),
             "cpu_usada_m": round(c.cpu_uso.mean()), "mem_reservada_mi": round(c.mem_res.mean()),
@@ -140,7 +146,7 @@ def faixas(ax, rotulos=False):
 def grafico_linha_do_tempo(app, series, ref, saida):
     paineis = [("vazao", "Vazão atendida: respostas com sucesso (req/s)", False),
                ("p95", "Latência p95 das respostas com sucesso (ms, escala log)", True),
-               ("erros", "Requisições com erro (%)", False),
+               ("erros", "Demanda não atendida: erros + não enviadas (%)", False),
                ("prontas", "Réplicas prontas", False), ("cpu_res", "CPU reservada pela app (requests, milicores)", False),
                ("cpu_uso", "CPU usada pela app (milicores)", False),
                ("mem_uso" if app != "mem" else "mem_res",
@@ -178,7 +184,7 @@ def grafico_comparacao(app, tab, saida):
     cens = [c for c in CENARIOS if c in set(t.cenario)]
     graus = [e[0] for e in ESTAGIOS]
     medidas = [("p95_ms", "Latência p95 por degrau (ms, escala log)", True),
-               ("erros_pct", "Requisições com erro por degrau (%)", False),
+               ("erros_pct", "Demanda não atendida por degrau: erros + não enviadas (%)", False),
                ("cpu_reservada_m", "CPU reservada média por degrau (milicores)", False)]
     fig, eixos = plt.subplots(len(medidas), 1, figsize=(11, 3.1 * len(medidas)))
     larg = 0.8 / len(cens)
@@ -215,7 +221,7 @@ def grafico_piloto(app, d, saida):
     eixos[1].set_yscale("log")
     eixos[1].set_title("Latência p95 das respostas com sucesso (ms, escala log)", loc="left")
     eixos[2].plot(oferecida, s.erros, color=CORES["ref"])
-    eixos[2].set_title("Requisições com erro (%)", loc="left")
+    eixos[2].set_title("Demanda não atendida: erros + não enviadas (%)", loc="left")
     eixos[2].set_ylim(0, 100)
     eixos[2].set_xlabel("Taxa oferecida (req/s)")
     fig.suptitle(f"Piloto {APPS[app]}: 2 réplicas fixas, carga em rampa até {int(ref * 3)} req/s",
