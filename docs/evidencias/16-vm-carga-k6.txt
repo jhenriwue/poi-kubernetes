@@ -1,0 +1,8 @@
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)
+{"status":"ok","app":"cpu-bound","pid":1,"cpus":4}  0.007219s
+{"status":"ok","app":"memory-bound","pid":1,"cpus":4,"max_inflight_per_worker":8}  0.005752s
+{"status":"ok","app":"io-bound","pid":1,"cpus":4,"max_inflight_per_worker":8,"data_dir":"/var/tmp/poi-io"}  0.015188s
+
+
