@@ -31,6 +31,9 @@ estado='scripts/estado.sh'
 
 log "preparando cenário"
 c "rm -rf $remoto && mkdir -p $remoto && scripts/cenario.sh $app $cenario" | tee "/tmp/$run-cenario.txt" | tail -3
+if ! grep -q "pronto em" "/tmp/$run-cenario.txt"; then
+    log "ERRO: preparação do cenário falhou; execução abortada"; exit 1
+fi
 p 00-inicio "$estado"
 
 case "$perfil" in degraus) dur=960 ;; rampa) dur=360 ;; *) dur=960 ;; esac
