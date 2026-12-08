@@ -1,0 +1,16 @@
+POD                        STATUS    READY   CPU_REQ   CPU_LIM   MEM_REQ   MEM_LIM   RESTARTS
+poi-cpu-7dd9dc566b-2pj9r   Running   true    500m      1         128Mi     256Mi     0
+poi-io-0                   Running   true    200m      1         128Mi     256Mi     0
+poi-mem-868f4dcbc7-6ql55   Running   true    100m      1         1280Mi    1280Mi    0
+poi-mem-868f4dcbc7-fh6sd   Running   true    100m      1         1280Mi    1280Mi    0
+poi-mem-868f4dcbc7-gvct4   Running   true    100m      1         1280Mi    1280Mi    0
+
+NAME                       CPU(cores)   MEMORY(bytes)   
+poi-cpu-7dd9dc566b-2pj9r   4m           33Mi            
+poi-io-0                   4m           33Mi            
+poi-mem-868f4dcbc7-6ql55   348m         298Mi           
+poi-mem-868f4dcbc7-fh6sd   426m         171Mi           
+poi-mem-868f4dcbc7-gvct4   534m         325Mi           
+
+NAME      REFERENCE            TARGETS                           MINPODS   MAXPODS   REPLICAS   AGE
+poi-mem   Deployment/poi-mem   memory: 20%/50%, cpu: 436%/200%   1         3         3          11m

@@ -1,0 +1,68 @@
+Name:         poi-mem
+Namespace:    poi
+Labels:       app.kubernetes.io/name=poi-mem
+              app.kubernetes.io/part-of=poi
+              poi/politica=vpa-1
+Annotations:  <none>
+API Version:  autoscaling.k8s.io/v1
+Kind:         VerticalPodAutoscaler
+Metadata:
+  Creation Timestamp:  2026-12-08T21:33:42Z
+  Generation:          1
+  Resource Version:    908250
+  UID:                 c6bf4b15-01c0-42b8-a28f-bb53786bfb40
+Spec:
+  Resource Policy:
+    Container Policies:
+      Container Name:  app
+      Controlled Resources:
+        cpu
+        memory
+      Controlled Values:  RequestsAndLimits
+      Max Allowed:
+        Cpu:     300m
+        Memory:  1536Mi
+      Min Allowed:
+        Cpu:     50m
+        Memory:  256Mi
+  Target Ref:
+    API Version:  apps/v1
+    Kind:         Deployment
+    Name:         poi-mem
+  Update Policy:
+    Min Replicas:  1
+    Update Mode:   Recreate
+Status:
+  Conditions:
+    Last Transition Time:  2026-12-08T21:33:55Z
+    Status:                True
+    Type:                  RecommendationProvided
+  Observed Generation:     1
+  Recommendation:
+    Container Recommendations:
+      Container Name:  app
+      Lower Bound:
+        Cpu:     300m
+        Memory:  1037174367
+      Target:
+        Cpu:     300m
+        Memory:  1389197403
+      Uncapped Target:
+        Cpu:     1101m
+        Memory:  1389197403
+      Upper Bound:
+        Cpu:     300m
+        Memory:  1536Mi
+Events:
+  Type    Reason      Age                  From         Message
+  ----    ------      ----                 ----         -------
+  Normal  EvictedPod  12m                  vpa-updater  VPA Updater evicted Pod poi-mem-868f4dcbc7-dg2gc to apply resource recommendation.
+  Normal  EvictedPod  12m                  vpa-updater  VPA Updater evicted Pod poi-mem-868f4dcbc7-cfj2j to apply resource recommendation.
+  Normal  EvictedPod  11m                  vpa-updater  VPA Updater evicted Pod poi-mem-868f4dcbc7-rpnx6 to apply resource recommendation.
+  Normal  EvictedPod  10m                  vpa-updater  VPA Updater evicted Pod poi-mem-868f4dcbc7-5wl7j to apply resource recommendation.
+  Normal  EvictedPod  9m10s                vpa-updater  VPA Updater evicted Pod poi-mem-868f4dcbc7-q6ctn to apply resource recommendation.
+  Normal  EvictedPod  8m37s                vpa-updater  VPA Updater evicted Pod poi-mem-868f4dcbc7-jc9xm to apply resource recommendation.
+  Normal  EvictedPod  8m10s                vpa-updater  VPA Updater evicted Pod poi-mem-868f4dcbc7-9z7br to apply resource recommendation.
+  Normal  EvictedPod  7m26s                vpa-updater  VPA Updater evicted Pod poi-mem-868f4dcbc7-64swc to apply resource recommendation.
+  Normal  EvictedPod  6m52s                vpa-updater  VPA Updater evicted Pod poi-mem-868f4dcbc7-64v85 to apply resource recommendation.
+  Normal  EvictedPod  85s (x4 over 5m25s)  vpa-updater  (combined from similar events): VPA Updater evicted Pod poi-mem-868f4dcbc7-867pf to apply resource recommendation.
