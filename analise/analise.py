@@ -108,6 +108,12 @@ def serie_temporal(k6, por_ts):
     return s.join(c, how="outer").sort_index()
 
 
+def taxa(ref, frac):
+    """Taxa de cada degrau como o carga.js calcula: Math.max(1, Math.round(REF * fração)). O Math.round do
+    JavaScript arredonda 0,5 para cima (22,5 vira 23), diferente do round do Python, que arredonda para o par."""
+    return max(1, int(np.floor(ref * frac + 0.5)))
+
+
 def resumo_estagios(app, cen, k6, por_ts, reinicios, cpu_gerador, ref):
     dur = k6[(k6.metric_name == "http_req_duration") & k6.ok]
     reqs = k6[(k6.metric_name == "http_reqs") & k6.ok]
@@ -119,7 +125,7 @@ def resumo_estagios(app, cen, k6, por_ts, reinicios, cpu_gerador, ref):
         sel = lambda df: df[(df.t >= ini) & (df.t < b)]  # noqa: E731
         d, r, f, c = sel(dur), sel(reqs), sel(falhas), sel(por_ts)
         linhas.append({
-            "app": APPS[app], "cenario": cen, "degrau": nome, "taxa_oferecida": round(ref * frac),
+            "app": APPS[app], "cenario": cen, "degrau": nome, "taxa_oferecida": taxa(ref, frac),
             "vazao_req_s": round(len(r) / (b - ini), 2),
             "p50_ms": round(d.metric_value.quantile(0.5), 1) if len(d) else np.nan,
             "p95_ms": round(d.metric_value.quantile(0.95), 1) if len(d) else np.nan,
@@ -175,7 +181,7 @@ def grafico_linha_do_tempo(app, series, ref, saida):
                 x, y = [], []
                 for _, a, b, frac in ESTAGIOS:
                     x += [a / 60, b / 60]
-                    y += [ref * frac] * 2
+                    y += [taxa(ref, frac)] * 2
                 ax.plot(x, y, ":", color=TEXTO, lw=1.5, label="Taxa oferecida")
             if log:
                 ax.set_yscale("log")
