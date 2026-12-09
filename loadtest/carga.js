@@ -7,6 +7,7 @@
 // APP:    cpu | mem | io
 // REF:    taxa de referência da app (req/s), calibrada no piloto: a vazão que 2 réplicas fixas sustentam.
 // PERFIL: degraus (experimento, ~16 min) | rampa (piloto: sobe até 3×REF para achar a saturação)
+//         | demo (demonstração em sala, 6 min: ocioso, alta e pico)
 // LB:     endereço do load balancer (padrão http://150.165.85.77)
 import http from 'k6/http';
 import { check } from 'k6';
@@ -39,6 +40,12 @@ const PERFIS = {
     ...degrau(0.25, 2),
   ],
   rampa: [{ target: Math.round(REF * 3), duration: '6m' }],
+  // versão curta para a demonstração em sala: 1 min ocioso, 2 min na REF e 3 min no pico
+  demo: [
+    ...degrau(0.1, 1),
+    ...degrau(1.0, 2),
+    ...degrau(1.5, 3),
+  ],
 };
 
 export const options = {
