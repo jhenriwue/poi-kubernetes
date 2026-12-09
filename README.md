@@ -55,8 +55,9 @@ curl http://150.165.85.77:14003/work?size_kb=1024
 3. [Deploy](docs/03-deploy.md): manifestos, workers, volume da io-bound (investigação do tmpfs).
 4. [Exposição externa](docs/04-exposicao.md): comparação das opções e `--ports` com NodePort.
 5. [Load balancer](docs/05-load-balancer.md): listeners, pools, membros e health monitors `g14-*`; CLI e painel.
-6. [Verificação](docs/06-verificacao.md): roteiro de comandos da apresentação.
+6. [Verificação](docs/06-verificacao.md): roteiro de comandos da apresentação da 5.1.
 7. [Justificativas](docs/07-justificativas.md): workloads, réplicas, recursos (conta de memória), probes.
+8. [Demonstração da 5.2](docs/08-demonstracao-5.2.md): roteiro da apresentação de HPA e VPA, com tempos de um ensaio.
 
 Saídas reais de cada etapa: [docs/evidencias/](docs/evidencias/).
 
