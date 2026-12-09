@@ -1,0 +1,16 @@
+app,cenario,cpu_reservada_m,mem_reservada_mi,nao_atendida_pct,nao_atendida_pico_pct
+cpu-bound,ref,1000.0,256.0,15.1,35.4
+cpu-bound,hpa-1,1296.9,332.0,0.0,0.1
+cpu-bound,hpa-2,1593.2,407.9,0.0,0.0
+cpu-bound,vpa-1,1485.7,215.8,0.6,0.0
+cpu-bound,vpa-2,1390.4,130.4,15.3,36.0
+memory-bound,ref,200.0,2560.0,1.1,2.5
+memory-bound,hpa-1,100.0,1280.0,32.4,50.9
+memory-bound,hpa-2,246.1,3149.0,0.0,0.0
+memory-bound,vpa-1,395.9,1583.4,34.3,47.4
+memory-bound,vpa-2,479.1,1779.1,25.1,37.1
+io-bound,ref,400.0,256.0,1.6,3.4
+io-bound,hpa-1,200.0,128.0,18.4,39.8
+io-bound,hpa-2,213.8,136.8,24.2,45.2
+io-bound,vpa-1,194.9,127.8,19.5,46.0
+io-bound,vpa-2,206.2,135.2,0.8,1.6
