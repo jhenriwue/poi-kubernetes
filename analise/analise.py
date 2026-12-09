@@ -2,8 +2,9 @@
 """Análise dos testes de carga da Atividade 5.2.
 
 Lê resultados/<app>-<cenario>/ (k6 na VM de carga, coletor na VM do cluster) e gera, em docs/graficos/:
-  <app>-linha-do-tempo.png   vazão, latência p95, réplicas, CPU reservada e memória ao longo do teste,
-                             uma linha por cenário;
+  <app>-atendimento.png      vazão, latência p95 e demanda não atendida ao longo do teste, uma linha
+                             por cenário;
+  <app>-recursos.png         réplicas prontas, CPU reservada, CPU usada e memória ao longo do teste;
   <app>-comparacao.png       latência p95, erros e CPU reservada por degrau de carga, por cenário;
   piloto-<app>.png           piloto em rampa: vazão e latência em função da taxa oferecida;
   resumo.csv / resumo.md     métricas por app, cenário e degrau.
@@ -43,8 +44,8 @@ JANELA = 10    # s por ponto nas linhas do tempo
 TEXTO, TEXTO2, GRADE = "#191919", "#666666", "#e6e6e6"
 
 plt.rcParams.update({
-    "font.size": 10, "axes.edgecolor": "#bbbbbb", "axes.labelcolor": TEXTO2, "xtick.color": TEXTO2,
-    "ytick.color": TEXTO2, "axes.titlesize": 10, "axes.titleweight": "bold", "axes.titlecolor": TEXTO,
+    "font.size": 11, "axes.edgecolor": "#bbbbbb", "axes.labelcolor": TEXTO2, "xtick.color": TEXTO2,
+    "ytick.color": TEXTO2, "axes.titlesize": 11, "axes.titleweight": "bold", "axes.titlecolor": TEXTO,
     "axes.grid": True, "grid.color": GRADE, "grid.linewidth": 0.8, "axes.spines.top": False,
     "axes.spines.right": False, "legend.frameon": False, "figure.dpi": 110, "lines.linewidth": 2,
 })
@@ -143,40 +144,51 @@ def faixas(ax, rotulos=False):
                     fontsize=9, color=TEXTO2)
 
 
+PARTES = {
+    "atendimento": ("atendimento da demanda",
+                    [("vazao", "Vazão atendida: respostas com sucesso (req/s)", False),
+                     ("p95", "Latência p95 das respostas com sucesso (ms, escala log)", True),
+                     ("erros", "Demanda não atendida: erros + não enviadas (%)", False)]),
+    "recursos": ("réplicas e recursos",
+                 [("prontas", "Réplicas prontas", False),
+                  ("cpu_res", "CPU reservada pela app (requests, milicores)", False),
+                  ("cpu_uso", "CPU usada pela app (milicores)", False),
+                  ("mem", "", False)]),
+}
+
+
 def grafico_linha_do_tempo(app, series, ref, saida):
-    paineis = [("vazao", "Vazão atendida: respostas com sucesso (req/s)", False),
-               ("p95", "Latência p95 das respostas com sucesso (ms, escala log)", True),
-               ("erros", "Demanda não atendida: erros + não enviadas (%)", False),
-               ("prontas", "Réplicas prontas", False), ("cpu_res", "CPU reservada pela app (requests, milicores)", False),
-               ("cpu_uso", "CPU usada pela app (milicores)", False),
-               ("mem_uso" if app != "mem" else "mem_res",
-                "Memória em uso (MiB)" if app != "mem" else "Memória reservada pela app (requests, MiB)", False)]
-    fig, eixos = plt.subplots(len(paineis), 1, figsize=(11, 2.3 * len(paineis)), sharex=True)
-    for i, (ax, (col, titulo, log)) in enumerate(zip(eixos, paineis)):
-        faixas(ax, rotulos=(i == 0))
-        for cen in CENARIOS:
-            if cen in series:
-                s = series[cen][col].dropna()
-                ax.plot(s.index / 60, s.values, ESTILO[cen], color=CORES[cen], label=NOMES[cen],
-                        lw=1.6 if col in ("vazao", "p95") else 2)
-        if col == "vazao":
-            x, y = [], []
-            for _, a, b, frac in ESTAGIOS:
-                x += [a / 60, b / 60]
-                y += [ref * frac] * 2
-            ax.plot(x, y, ":", color=TEXTO, lw=1.5, label="Taxa oferecida")
-        if log:
-            ax.set_yscale("log")
-        ax.set_title(titulo, loc="left", pad=16 if i == 0 else 6)
-        ax.set_ylim(bottom=0 if not log else None)
-    eixos[-1].set_xlabel("Tempo desde o início do teste (min)")
-    eixos[-1].set_xlim(0, (ESTAGIOS[-1][2] + 180) / 60)
-    h, l = eixos[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.0))
-    fig.suptitle(f"{APPS[app]}: comportamento ao longo do teste de carga", y=1.035, fontweight="bold", color=TEXTO)
-    fig.tight_layout(rect=(0, 0, 1, 0.95))
-    fig.savefig(saida / f"{app}-linha-do-tempo.png", bbox_inches="tight", dpi=130)
-    plt.close(fig)
+    """Duas figuras por app: <app>-atendimento.png e <app>-recursos.png."""
+    for parte, (subtitulo, paineis) in PARTES.items():
+        paineis = [(("mem_uso", "Memória em uso (MiB)", False) if app != "mem" else
+                    ("mem_res", "Memória reservada pela app (requests, MiB)", False)) if c == "mem" else (c, t, lg)
+                   for c, t, lg in paineis]
+        fig, eixos = plt.subplots(len(paineis), 1, figsize=(8, 2.25 * len(paineis) + 0.9), sharex=True)
+        for i, (ax, (col, titulo, log)) in enumerate(zip(eixos, paineis)):
+            faixas(ax, rotulos=(i == 0))
+            for cen in CENARIOS:
+                if cen in series:
+                    s = series[cen][col].dropna()
+                    ax.plot(s.index / 60, s.values, ESTILO[cen], color=CORES[cen], label=NOMES[cen],
+                            lw=1.6 if col in ("vazao", "p95") else 2)
+            if col == "vazao":
+                x, y = [], []
+                for _, a, b, frac in ESTAGIOS:
+                    x += [a / 60, b / 60]
+                    y += [ref * frac] * 2
+                ax.plot(x, y, ":", color=TEXTO, lw=1.5, label="Taxa oferecida")
+            if log:
+                ax.set_yscale("log")
+            ax.set_title(titulo, loc="left", pad=18 if i == 0 else 6)
+            ax.set_ylim(bottom=0 if not log else None)
+        eixos[-1].set_xlabel("Tempo desde o início do teste (min)")
+        eixos[-1].set_xlim(0, (ESTAGIOS[-1][2] + 180) / 60)
+        h, l = eixos[0].get_legend_handles_labels()
+        fig.legend(h, l, loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.0))
+        fig.suptitle(f"{APPS[app]}: {subtitulo} ao longo do teste de carga", y=1.05, fontweight="bold", color=TEXTO)
+        fig.tight_layout(rect=(0, 0, 1, 0.9 if parte == "atendimento" else 0.92))
+        fig.savefig(saida / f"{app}-{parte}.png", bbox_inches="tight", dpi=150)
+        plt.close(fig)
 
 
 def grafico_comparacao(app, tab, saida):
@@ -186,7 +198,7 @@ def grafico_comparacao(app, tab, saida):
     medidas = [("p95_ms", "Latência p95 por degrau (ms, escala log)", True),
                ("erros_pct", "Demanda não atendida por degrau: erros + não enviadas (%)", False),
                ("cpu_reservada_m", "CPU reservada média por degrau (milicores)", False)]
-    fig, eixos = plt.subplots(len(medidas), 1, figsize=(11, 3.1 * len(medidas)))
+    fig, eixos = plt.subplots(len(medidas), 1, figsize=(8, 2.7 * len(medidas) + 0.6))
     larg = 0.8 / len(cens)
     x = np.arange(len(graus))
     for ax, (col, titulo, log) in zip(eixos, medidas):
@@ -203,7 +215,7 @@ def grafico_comparacao(app, tab, saida):
     fig.legend(h, l, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.0))
     fig.suptitle(f"{APPS[app]}: comparação entre cenários", y=1.035, fontweight="bold", color=TEXTO)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
-    fig.savefig(saida / f"{app}-comparacao.png", bbox_inches="tight", dpi=130)
+    fig.savefig(saida / f"{app}-comparacao.png", bbox_inches="tight", dpi=150)
     plt.close(fig)
 
 

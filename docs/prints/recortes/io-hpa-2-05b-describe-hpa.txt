@@ -1,0 +1,14 @@
+Reference:  StatefulSet/poi-io
+Metrics:  ( current / target )
+  resource cpu on pods  (as a percentage of request):  11% (23m) / 50%
+Min replicas:  1
+Max replicas:  4
+  [...]
+StatefulSet pods:  1 current / 1 desired
+Conditions:
+  Type            Status  Reason              Message
+  ----            ------  ------              -------
+  AbleToScale     True    ReadyForNewScale    recommended size matches current size
+  ScalingActive   True    ValidMetricFound    the HPA was able to successfully calculate a replica …
+  ScalingLimited  False   DesiredWithinRange  the desired count is within the acceptable range
+Events:  <none>

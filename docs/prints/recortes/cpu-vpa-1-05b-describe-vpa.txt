@@ -1,0 +1,37 @@
+      Max Allowed:
+        Cpu:     1200m
+        Memory:  256Mi
+      Min Allowed:
+        Cpu:     100m
+        Memory:  64Mi
+  [...]
+    Update Mode:   Recreate
+  [...]
+  Recommendation:
+    Container Recommendations:
+      Container Name:  app
+      Lower Bound:
+        Cpu:     510m
+        Memory:  163144903
+      Target:
+        Cpu:     1200m
+        Memory:  163378051
+      Uncapped Target:
+        Cpu:     2677m
+        Memory:  163378051
+      Upper Bound:
+        Cpu:     1200m
+        Memory:  256Mi
+Events:
+  Type    Reason      Age                    From         Message
+  ----    ------      ----                   ----         -------
+  Normal  EvictedPod  13m                    vpa-updater  VPA Updater evicted Pod poi-cpu-57959f958…
+  Normal  EvictedPod  13m                    vpa-updater  VPA Updater evicted Pod poi-cpu-57959f958…
+  Normal  EvictedPod  12m                    vpa-updater  VPA Updater evicted Pod poi-cpu-57959f958…
+  Normal  EvictedPod  11m                    vpa-updater  VPA Updater evicted Pod poi-cpu-57959f958…
+  Normal  EvictedPod  10m                    vpa-updater  VPA Updater evicted Pod poi-cpu-57959f958…
+  Normal  EvictedPod  8m48s                  vpa-updater  VPA Updater evicted Pod poi-cpu-57959f958…
+  Normal  EvictedPod  8m3s                   vpa-updater  VPA Updater evicted Pod poi-cpu-57959f958…
+  Normal  EvictedPod  6m47s                  vpa-updater  VPA Updater evicted Pod poi-cpu-57959f958…
+  Normal  EvictedPod  5m48s                  vpa-updater  VPA Updater evicted Pod poi-cpu-57959f958…
+  Normal  EvictedPod  3m31s (x2 over 4m33s)  vpa-updater  (combined from similar events): VPA Updat…
