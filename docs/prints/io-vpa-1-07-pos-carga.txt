@@ -1,0 +1,14 @@
+POD                        STATUS    READY   CPU_REQ   CPU_LIM   MEM_REQ    MEM_LIM     RESTARTS
+poi-cpu-7dd9dc566b-47cqz   Running   true    500m      1         128Mi      256Mi       0
+poi-io-0                   Running   true    100m      500m      78221997   156443994   0
+poi-io-1                   Running   true    100m      500m      78221997   156443994   0
+poi-mem-868f4dcbc7-b6txh   Running   true    100m      1         1280Mi     1280Mi      0
+
+NAME                       CPU(cores)   MEMORY(bytes)   
+poi-cpu-7dd9dc566b-47cqz   4m           33Mi            
+poi-io-0                   4m           43Mi            
+poi-io-1                   5m           44Mi            
+poi-mem-868f4dcbc7-b6txh   4m           39Mi            
+
+NAME     MODE       CPU    MEM        PROVIDED   AGE
+poi-io   Recreate   100m   78221997   True       19m

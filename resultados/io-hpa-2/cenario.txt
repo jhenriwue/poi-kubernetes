@@ -1,0 +1,21 @@
+horizontalpodautoscaler.autoscaling "poi-io" deleted from poi namespace
+No resources found
+Waiting for deployment "poi-cpu" rollout to finish: 0 out of 2 new replicas have been updated...
+Waiting for deployment "poi-cpu" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "poi-cpu" rollout to finish: 1 of 2 updated replicas are available...
+deployment "poi-cpu" successfully rolled out
+Waiting for deployment "poi-mem" rollout to finish: 1 of 2 updated replicas are available...
+deployment "poi-mem" successfully rolled out
+Waiting for 1 pods to be ready...
+statefulset rolling update complete 2 pods at revision poi-io-786b74ff78...
+deployment.apps/poi-cpu scaled
+deployment.apps/poi-mem scaled
+statefulset.apps/poi-io scaled
+horizontalpodautoscaler.autoscaling/poi-io created
+cenário io/hpa-2 pronto em 2026-12-08T22:58:34Z
+POD                        STATUS    CPU_REQ   CPU_LIM   MEM_REQ   MEM_LIM
+poi-cpu-7dd9dc566b-nzrg6   Running   500m      1         128Mi     256Mi
+poi-io-0                   Running   200m      1         128Mi     256Mi
+poi-mem-868f4dcbc7-lh9k5   Running   100m      1         1280Mi    1280Mi
+NAME                                         REFERENCE            TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/poi-io   StatefulSet/poi-io   cpu: 2%/50%   1         4         1          1s

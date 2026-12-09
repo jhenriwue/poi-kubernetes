@@ -1,0 +1,60 @@
+Name:         poi-io
+Namespace:    poi
+Labels:       app.kubernetes.io/name=poi-io
+              app.kubernetes.io/part-of=poi
+              poi/politica=vpa-2
+Annotations:  <none>
+API Version:  autoscaling.k8s.io/v1
+Kind:         VerticalPodAutoscaler
+Metadata:
+  Creation Timestamp:  2026-12-08T23:41:10Z
+  Generation:          1
+  Resource Version:    918592
+  UID:                 0f506896-62b9-4b9e-a20f-3bcdc7cc6c7b
+Spec:
+  Resource Policy:
+    Container Policies:
+      Container Name:  app
+      Controlled Resources:
+        cpu
+        memory
+      Controlled Values:  RequestsAndLimits
+      Max Allowed:
+        Cpu:     600m
+        Memory:  256Mi
+      Min Allowed:
+        Cpu:     100m
+        Memory:  64Mi
+  Target Ref:
+    API Version:  apps/v1
+    Kind:         StatefulSet
+    Name:         poi-io
+  Update Policy:
+    Min Replicas:  1
+    Update Mode:   InPlaceOrRecreate
+Status:
+  Conditions:
+    Last Transition Time:  2026-12-08T23:41:18Z
+    Status:                True
+    Type:                  RecommendationProvided
+  Observed Generation:     1
+  Recommendation:
+    Container Recommendations:
+      Container Name:  app
+      Lower Bound:
+        Cpu:     100m
+        Memory:  64Mi
+      Target:
+        Cpu:     100m
+        Memory:  78221997
+      Uncapped Target:
+        Cpu:     78m
+        Memory:  78221997
+      Upper Bound:
+        Cpu:     134m
+        Memory:  135110722
+Events:
+  Type    Reason      Age   From         Message
+  ----    ------      ----  ----         -------
+  Normal  EvictedPod  12m   vpa-updater  VPA Updater evicted Pod poi-io-1 to apply resource recommendation.
+  Normal  EvictedPod  12m   vpa-updater  VPA Updater evicted Pod poi-io-0 to apply resource recommendation.

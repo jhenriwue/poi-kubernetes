@@ -1,0 +1,31 @@
+Name:                                                  poi-io
+Namespace:                                             poi
+Labels:                                                app.kubernetes.io/name=poi-io
+                                                       app.kubernetes.io/part-of=poi
+                                                       poi/politica=hpa-1
+Annotations:                                           <none>
+CreationTimestamp:                                     Tue, 08 Dec 2026 22:37:34 +0000
+Reference:                                             StatefulSet/poi-io
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  53% (107m) / 80%
+Min replicas:                                          1
+Max replicas:                                          4
+Behavior:
+  Scale Up:
+    Stabilization Window: 60 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods  Value: 1  Period: 60 seconds
+  Scale Down:
+    Stabilization Window: 300 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods  Value: 1  Period: 60 seconds
+StatefulSet pods:   1 current / 1 desired
+Conditions:
+  Type            Status  Reason              Message
+  ----            ------  ------              -------
+  AbleToScale     True    ReadyForNewScale    recommended size matches current size
+  ScalingActive   True    ValidMetricFound    the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  False   DesiredWithinRange  the desired count is within the acceptable range
+Events:           <none>
